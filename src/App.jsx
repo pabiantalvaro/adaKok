@@ -365,8 +365,15 @@ export default function App() {
     }
     setRequests((p) => p.filter((r) => r.id !== req.id));
     setTrustProgress((t) => Math.min(10, t + 1));
-    addLog(`PO approved & sent to ${req.supplier}: ${req.name}`);
+    addLog(`PO approved & sent to ${req.supplier}: ${req.name} (+${req.qty} ${req.unit})`);
     showToast(`PO sent to ${req.supplier} via WhatsApp`);
+  }
+
+  function handleUpdateRequestQty(reqId, nextQty) {
+    const safeQty = Math.max(0.5, Math.round(nextQty * 100) / 100);
+    setRequests((prev) =>
+      prev.map((r) => (r.id === reqId ? { ...r, qty: safeQty } : r))
+    );
   }
 
   function handleResetDemo() {
@@ -457,31 +464,6 @@ export default function App() {
         <main className="flex-1 px-6 sm:px-10 pb-14 pt-3 flex flex-col gap-7">
           {activeTab === 'stocks' && (
             <>
-              {/* Hero Alert Banner */}
-              {criticalCount > 0 && (
-                <section className="rounded-[26px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-7 flex flex-wrap items-center justify-between gap-4 card-elevated">
-                  <div>
-                    <h2 className="font-display text-[26px] sm:text-[32px] font-bold text-white leading-tight">
-                      Rich Milk 1L diperkirakan habis dalam ~1 hari.
-                    </h2>
-                    <p className="text-[14px] sm:text-[15px] text-white/90 mt-1 max-w-[580px]">
-                      Keyakinan sedang. Siapkan draf PO sadar kas sebelum stok menyentuh buffer
-                      GoFood.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleAutoDraftLowStock();
-                      setActiveTab('request');
-                    }}
-                    className="h-[42px] px-5 rounded-[120px] bg-white text-[#532F0E] text-[14px] font-bold cursor-pointer hover:bg-[#FFF6EF] transition-colors shrink-0"
-                  >
-                    Tinjau draf pesanan
-                  </button>
-                </section>
-              )}
-
               {/* Compact Operational Snapshot + Hourly Pulse */}
               <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-5 py-4 card-elevated">
@@ -763,13 +745,42 @@ export default function App() {
                           </p>
                         </details>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <div className="text-right mr-2 tabular-nums">
-                          <p className="text-[18px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-                            +{req.qty} {req.unit}
-                          </p>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-col items-end gap-1 mr-1">
+                          <div className="inline-flex items-center gap-1 rounded-[120px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#E5DAD0] dark:border-[#3E3129] p-1">
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateRequestQty(req.id, req.qty - 1)}
+                              aria-label="Decrease quantity"
+                              className="w-7 h-7 rounded-full bg-white dark:bg-[#2B211B] text-[#532F0E] dark:text-[#FBF1E8] text-[16px] font-bold flex items-center justify-center cursor-pointer hover:bg-[#F9AD66]/30"
+                            >
+                              −
+                            </button>
+                            <input
+                              type="number"
+                              min="0.5"
+                              step="0.5"
+                              value={req.qty}
+                              onChange={(e) =>
+                                handleUpdateRequestQty(req.id, Number(e.target.value) || 0.5)
+                              }
+                              aria-label={`Quantity for ${req.name}`}
+                              className="w-[52px] text-center text-[15px] font-bold tabular-nums bg-transparent text-[#23150C] dark:text-[#FBF1E8] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateRequestQty(req.id, req.qty + 1)}
+                              aria-label="Increase quantity"
+                              className="w-7 h-7 rounded-full bg-white dark:bg-[#2B211B] text-[#532F0E] dark:text-[#FBF1E8] text-[16px] font-bold flex items-center justify-center cursor-pointer hover:bg-[#F9AD66]/30"
+                            >
+                              +
+                            </button>
+                            <span className="text-[12px] font-semibold text-[#532F0E]/70 dark:text-[#F2DEC9]/70 pr-2">
+                              {req.unit}
+                            </span>
+                          </div>
                           {isOwner && (
-                            <p className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/65">
+                            <p className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/65 tabular-nums pr-1">
                               {formatRupiah((req.unitCost || 0) * req.qty)}
                             </p>
                           )}
