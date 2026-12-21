@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import andbrewLogo from '../assets/andbrew coffee logo.png';
+
+const ANDBREW_LOGO = '/andbrew coffee logo.png';
 
 const TABS = [
   { id: 'stocks', label: 'stocks' },
@@ -142,7 +143,7 @@ export default function Header({
                 }`}
               >
                 <img
-                  src={andbrewLogo}
+                  src={ANDBREW_LOGO}
                   alt="andbrew logo"
                   className="w-6 h-6 rounded-full object-cover bg-white border border-[#EFE6DE] shrink-0"
                 />

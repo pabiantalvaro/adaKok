@@ -1,20 +1,13 @@
 import React from 'react';
-import richMilkImg from '../assets/stocks/diamond rich-milk.png';
-import oatsideImg from '../assets/stocks/oatside oat-milk.png';
-import segitigaBiruImg from '../assets/stocks/bogasari segitiga-biru.png';
-import cakraKembarImg from '../assets/stocks/bogasari cakra-kembar.png';
-import kunciBiruImg from '../assets/stocks/bogasari kunci-biru.png';
-import timelessImg from '../assets/stocks/hayati timeless.png';
-import watermelonCandyImg from '../assets/stocks/hayati watermelon-candy.png';
 
 const PRODUCT_IMAGES = {
-  'rich-milk': { src: richMilkImg, alt: 'Diamond Rich Milk' },
-  oatside: { src: oatsideImg, alt: 'Oatside Oat Milk' },
-  'segitiga-biru': { src: segitigaBiruImg, alt: 'Bogasari Segitiga Biru' },
-  'cakra-kembar': { src: cakraKembarImg, alt: 'Bogasari Cakra Kembar' },
-  'kunci-biru': { src: kunciBiruImg, alt: 'Bogasari Kunci Biru' },
-  timeless: { src: timelessImg, alt: 'Hayati Timeless' },
-  'watermelon-candy': { src: watermelonCandyImg, alt: 'Hayati Watermelon Candy' },
+  'rich-milk': { src: '/stocks/diamond rich-milk.png', alt: 'Diamond Rich Milk' },
+  oatside: { src: '/stocks/oatside oat-milk.png', alt: 'Oatside Oat Milk' },
+  'segitiga-biru': { src: '/stocks/bogasari segitiga-biru.png', alt: 'Bogasari Segitiga Biru' },
+  'cakra-kembar': { src: '/stocks/bogasari cakra-kembar.png', alt: 'Bogasari Cakra Kembar' },
+  'kunci-biru': { src: '/stocks/bogasari kunci-biru.png', alt: 'Bogasari Kunci Biru' },
+  timeless: { src: '/stocks/hayati timeless.png', alt: 'Hayati Timeless' },
+  'watermelon-candy': { src: '/stocks/hayati watermelon-candy.png', alt: 'Hayati Watermelon Candy' },
 };
 
 export default function ProductArtwork({ type }) {

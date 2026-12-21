@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import andbrewLogo from '../assets/andbrew coffee logo.png';
+
+const ANDBREW_LOGO = '/andbrew coffee logo.png';
 
 export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
   const [form, setForm] = useState(brand);
@@ -44,7 +45,7 @@ export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
       <div className="rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-8 flex flex-wrap items-center gap-5 text-white card-elevated">
         <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
           <img
-            src={andbrewLogo}
+            src={ANDBREW_LOGO}
             alt={form.brandName}
             className="w-full h-full object-contain rounded-full"
           />

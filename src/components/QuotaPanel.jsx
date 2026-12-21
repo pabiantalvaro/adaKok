@@ -5,12 +5,14 @@ import {
   computeMaxPortions,
   formatRupiah,
 } from '../data/inventory';
-import dirtyMatchaImg from '../assets/menus/Dirty Matcha Latte.png';
-import icedMatchaCloudImg from '../assets/menus/Iced Matcha Cloud.png';
-
 const DEFAULT_MENU_IMAGES = {
-  'menu-dirty-matcha': dirtyMatchaImg,
-  'menu-iced-matcha-cloud': icedMatchaCloudImg,
+  'menu-dirty-matcha': '/menus/Dirty Matcha Latte.png',
+  'menu-iced-matcha-cloud': '/menus/Iced Matcha Cloud.png',
+  'menu-mocha-crunch-blend': '/menus/Dark Mocha Crunch Blend.png',
+  'menu-peach-earl-grey': '/menus/Peach Earl Grey Tea.png',
+  'menu-caramel-frappe': '/menus/Salted Caramel Ice Blend.png',
+  'menu-yuzu-chamomile': '/menus/Yuzu Honey Chamomile.png',
+  'menu-es-kopi-susu': '/menus/andbrew-Milky-Coffee.png',
 };
 
 function getMenuImage(m) {
