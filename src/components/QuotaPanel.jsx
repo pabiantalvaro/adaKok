@@ -412,69 +412,67 @@ export default function QuotaPanel({
         </div>
       )}
 
-      {/* VIEW 3: GALLERY (Clean Menu Showcase — NO remaining portions shown) */}
+      {/* VIEW 3: GALLERY (StockCard-style showcase — NO ingredients or portions) */}
       {viewMode === 'gallery' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-5 pt-2">
           {visibleMenus.map((m) => {
             const accent = getAccent(m.category);
+            const imgSrc = getMenuImage(m);
             return (
-              <div
+              <button
                 key={m.id}
+                type="button"
                 onClick={() => onSelectMenu?.(m)}
-                className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-hidden card-elevated flex flex-col cursor-pointer hover:border-[#F96666]/60 transition-colors"
+                className="group relative h-[204px] w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F96666] rounded-[24px]"
               >
-                <div
-                  className={`h-36 bg-gradient-to-br ${accent.tint} p-5 flex items-end justify-between relative overflow-hidden`}
-                >
-                  {getMenuImage(m) && (
+                {/* Base card anchored at bottom (144px tall) */}
+                <div className="absolute bottom-0 left-0 right-0 h-[144px] rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated transition-transform duration-200 group-hover:-translate-y-1 group-hover:border-[#F96666]/50" />
+
+                {/* Overlapping product image with bottom alpha fade */}
+                <div className="product-mask-fade absolute top-0 right-2 h-[204px] w-[164px] flex items-end justify-end pointer-events-none transition-transform duration-200 group-hover:-translate-y-2">
+                  {imgSrc ? (
                     <img
-                      src={getMenuImage(m)}
+                      src={imgSrc}
                       alt={m.name}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      draggable={false}
+                      className="w-full h-full object-contain object-bottom drop-shadow-md select-none"
                     />
-                  )}
-                  {getMenuImage(m) && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-                  )}
-                  <span
-                    className={`relative z-10 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#16110E]/80 ${accent.pill}`}
-                  >
-                    <i className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
-                    {m.category}
-                  </span>
-                  <span
-                    className={`relative z-10 text-[18px] font-extrabold tabular-nums ${
-                      getMenuImage(m) ? 'text-white drop-shadow' : 'text-[#23150C] dark:text-[#FBF1E8]'
-                    }`}
-                  >
-                    {formatRupiah(m.price || 0)}
-                  </span>
-                </div>
-                <div className="p-5 flex flex-col gap-2.5 flex-1">
-                  <h3 className="font-display text-[22px] font-bold text-[#23150C] dark:text-[#FBF1E8] leading-snug">
-                    {m.name}
-                  </h3>
-                  <p className="text-[13px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 leading-relaxed">
-                    {m.ingredient}
-                  </p>
-                  {m.recipe?.length > 0 && (
-                    <div className="mt-auto pt-3 border-t border-[#F2EAE2] dark:border-[#2E241E] flex flex-wrap gap-1.5">
-                      {m.recipe.map((r, idx) => {
-                        const s = stockMap.get(r.stockId);
-                        return (
-                          <span
-                            key={idx}
-                            className="text-[11px] px-2 py-0.5 rounded-md bg-[#FAF4EE] dark:bg-[#2B211B] text-[#532F0E]/75 dark:text-[#F2DEC9]/75 tabular-nums"
-                          >
-                            {s ? s.name.replace('\n', ' ') : r.stockId} · {r.qty}
-                            {s?.unit || ''}
-                          </span>
-                        );
-                      })}
+                  ) : (
+                    <div
+                      className={`w-[128px] h-[168px] rounded-[20px] bg-gradient-to-br ${accent.tint} border border-[#EFE6DE]/70 dark:border-[#3A2E26]/70 flex items-center justify-center mb-1`}
+                    >
+                      <span
+                        className={`w-10 h-10 rounded-full opacity-45 ${accent.dot}`}
+                      />
                     </div>
                   )}
                 </div>
-              </div>
+
+                {/* Left text content: Category + Name + Price only */}
+                <div className="absolute bottom-0 left-0 h-[144px] px-5 py-4 flex flex-col justify-between z-10 pointer-events-none max-w-[60%]">
+                  <div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${accent.pill}`}
+                    >
+                      <i className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
+                      {m.category}
+                    </span>
+                    <h3 className="mt-2 font-display text-[20px] font-bold leading-[1.12] text-[#23150C] dark:text-[#FBF1E8] line-clamp-2">
+                      {m.name}
+                    </h3>
+                  </div>
+                  <p className="text-[16px] font-extrabold text-[#532F0E] dark:text-[#F9AD66] tabular-nums">
+                    {formatRupiah(m.price || 0)}
+                  </p>
+                </div>
+
+                {/* Subtle bottom-right frosted badge */}
+                <div className="absolute bottom-0 right-0 h-[38px] px-3.5 rounded-tl-[18px] rounded-br-[24px] bg-[#F9AD66]/18 dark:bg-[#F9AD66]/15 backdrop-blur-[2px] flex items-center justify-center z-10 pointer-events-none">
+                  <span className="text-[11px] font-bold text-[#532F0E]/80 dark:text-[#FBF1E8]/80 whitespace-nowrap">
+                    Edit
+                  </span>
+                </div>
+              </button>
             );
           })}
         </div>
