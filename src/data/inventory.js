@@ -31,6 +31,51 @@ export const MENU_CATEGORIES = [
   'Teas',
 ];
 
+export const CATEGORY_ACCENTS = {
+  Cookies: {
+    pill: 'bg-[#8B5A2B]/12 text-[#6F431B] dark:bg-[#C69362]/20 dark:text-[#F0C9A0]',
+    tint: 'from-[#8B5A2B]/15 to-[#F9AD66]/10',
+    dot: 'bg-[#8B5A2B]',
+  },
+  Cakes: {
+    pill: 'bg-[#D49A2A]/15 text-[#7A5508] dark:bg-[#E6B85C]/20 dark:text-[#F7D78E]',
+    tint: 'from-[#D49A2A]/18 to-[#F9AD66]/12',
+    dot: 'bg-[#D49A2A]',
+  },
+  Lattes: {
+    pill: 'bg-[#A66E43]/15 text-[#5E3A1F] dark:bg-[#D19B70]/20 dark:text-[#F3CEB0]',
+    tint: 'from-[#A66E43]/18 to-[#F9AD66]/12',
+    dot: 'bg-[#A66E43]',
+  },
+  'Ice Blends': {
+    pill: 'bg-[#2C7DA0]/12 text-[#1B5770] dark:bg-[#5FA8C9]/20 dark:text-[#A9DDF2]',
+    tint: 'from-[#2C7DA0]/15 to-[#76C8E8]/10',
+    dot: 'bg-[#2C7DA0]',
+  },
+  Matcha: {
+    pill: 'bg-[#4E7A44]/15 text-[#2E4D27] dark:bg-[#77AB6B]/20 dark:text-[#BCE0B2]',
+    tint: 'from-[#4E7A44]/18 to-[#8BBF7E]/12',
+    dot: 'bg-[#4E7A44]',
+  },
+  Teas: {
+    pill: 'bg-[#C45E6E]/15 text-[#7D2B38] dark:bg-[#E08A98]/20 dark:text-[#F5C0C9]',
+    tint: 'from-[#C45E6E]/16 to-[#F9AD66]/10',
+    dot: 'bg-[#C45E6E]',
+  },
+};
+
+export const HOURLY_PULSE = [
+  { hour: '08', dineIn: 8, online: 3 },
+  { hour: '09', dineIn: 14, online: 6 },
+  { hour: '10', dineIn: 11, online: 9 },
+  { hour: '11', dineIn: 16, online: 12 },
+  { hour: '12', dineIn: 22, online: 15 },
+  { hour: '13', dineIn: 19, online: 11 },
+  { hour: '14', dineIn: 13, online: 8 },
+  { hour: '15', dineIn: 17, online: 14 },
+  { hour: '16', dineIn: 15, online: 10 },
+];
+
 export const INITIAL_MENUS = [
   // Cookies
   {
@@ -38,20 +83,30 @@ export const INITIAL_MENUS = [
     name: 'Sea Salt Choc Chip Cookie',
     category: 'Cookies',
     price: 24000,
-    ingredient: 'Tepung Segitiga Biru, Eggs & Dark Couverture',
+    ingredient: 'Tepung Segitiga Biru, Eggs & Cocoa',
     portions: 18,
     buffer: 4,
     onlineQuota: 10,
+    recipe: [
+      { stockId: 'bakings-segitiga-biru', qty: 0.08 },
+      { stockId: 'bakings-eggs', qty: 0.04 },
+      { stockId: 'bev-cocoa-powder', qty: 0.02 },
+    ],
   },
   {
     id: 'menu-brown-butter-walnut',
     name: 'Brown Butter Walnut Cookie',
     category: 'Cookies',
     price: 26000,
-    ingredient: 'Tepung Cakra Kembar, Eggs & Roasted Walnut',
+    ingredient: 'Tepung Cakra Kembar, Eggs & Brown Sugar',
     portions: 12,
     buffer: 3,
     onlineQuota: 6,
+    recipe: [
+      { stockId: 'bakings-cakra-kembar', qty: 0.09 },
+      { stockId: 'bakings-eggs', qty: 0.04 },
+      { stockId: 'bev-palm-sugar', qty: 0.03 },
+    ],
   },
   // Cakes (Basque Burnt Cheesecakes & similar)
   {
@@ -59,30 +114,45 @@ export const INITIAL_MENUS = [
     name: 'Classic Basque Burnt Cheesecake',
     category: 'Cakes',
     price: 42000,
-    ingredient: 'Cream Cheese, Eggs & Tepung Kunci Biru',
+    ingredient: 'Rich Milk, Eggs & Tepung Kunci Biru',
     portions: 10,
     buffer: 3,
     onlineQuota: 5,
+    recipe: [
+      { stockId: 'bakings-kunci-biru', qty: 0.06 },
+      { stockId: 'bakings-eggs', qty: 0.08 },
+      { stockId: 'dairy-rich-milk', qty: 0.12 },
+    ],
   },
   {
     id: 'menu-matcha-basque',
     name: 'Matcha Basque Cheesecake',
     category: 'Cakes',
     price: 46000,
-    ingredient: 'Ceremonial Matcha, Cream Cheese & Eggs',
+    ingredient: 'Ceremonial Matcha, Eggs & Kunci Biru',
     portions: 7,
     buffer: 2,
     onlineQuota: 4,
+    recipe: [
+      { stockId: 'matcha-ceremonial', qty: 0.02 },
+      { stockId: 'bakings-eggs', qty: 0.08 },
+      { stockId: 'bakings-kunci-biru', qty: 0.06 },
+    ],
   },
   {
     id: 'menu-tiramisu-slice',
     name: 'Espresso Tiramisu Slice',
     category: 'Cakes',
     price: 44000,
-    ingredient: 'Timeless Espresso, Mascarpone & Eggs',
+    ingredient: 'Timeless Espresso, Eggs & Cocoa',
     portions: 9,
     buffer: 2,
     onlineQuota: 5,
+    recipe: [
+      { stockId: 'coffee-timeless', qty: 0.02 },
+      { stockId: 'bakings-eggs', qty: 0.06 },
+      { stockId: 'bev-cocoa-powder', qty: 0.015 },
+    ],
   },
   // Lattes
   {
@@ -90,10 +160,15 @@ export const INITIAL_MENUS = [
     name: 'Es Kopi Susu andbrew',
     category: 'Lattes',
     price: 28000,
-    ingredient: 'Rich Milk 1L & Timeless',
+    ingredient: 'Rich Milk 1L, Timeless & Palm Sugar',
     portions: 24,
     buffer: 5,
     onlineQuota: 12,
+    recipe: [
+      { stockId: 'dairy-rich-milk', qty: 0.15 },
+      { stockId: 'coffee-timeless', qty: 0.02 },
+      { stockId: 'bev-palm-sugar', qty: 0.03 },
+    ],
   },
   {
     id: 'menu-oat-latte',
@@ -104,6 +179,10 @@ export const INITIAL_MENUS = [
     portions: 11,
     buffer: 4,
     onlineQuota: 7,
+    recipe: [
+      { stockId: 'dairy-oat-milk', qty: 0.18 },
+      { stockId: 'coffee-watermelon-candy', qty: 0.02 },
+    ],
   },
   {
     id: 'menu-vanilla-bean-latte',
@@ -114,6 +193,11 @@ export const INITIAL_MENUS = [
     portions: 16,
     buffer: 4,
     onlineQuota: 8,
+    recipe: [
+      { stockId: 'dairy-rich-milk', qty: 0.16 },
+      { stockId: 'coffee-timeless', qty: 0.02 },
+      { stockId: 'bev-vanilla-syrup', qty: 0.025 },
+    ],
   },
   // Ice Blends
   {
@@ -125,6 +209,11 @@ export const INITIAL_MENUS = [
     portions: 14,
     buffer: 3,
     onlineQuota: 8,
+    recipe: [
+      { stockId: 'dairy-rich-milk', qty: 0.14 },
+      { stockId: 'coffee-timeless', qty: 0.02 },
+      { stockId: 'bev-caramel-sauce', qty: 0.035 },
+    ],
   },
   {
     id: 'menu-mocha-crunch-blend',
@@ -135,6 +224,11 @@ export const INITIAL_MENUS = [
     portions: 13,
     buffer: 3,
     onlineQuota: 7,
+    recipe: [
+      { stockId: 'dairy-oat-milk', qty: 0.14 },
+      { stockId: 'coffee-timeless', qty: 0.02 },
+      { stockId: 'bev-cocoa-powder', qty: 0.02 },
+    ],
   },
   // Matcha
   {
@@ -146,16 +240,26 @@ export const INITIAL_MENUS = [
     portions: 15,
     buffer: 4,
     onlineQuota: 8,
+    recipe: [
+      { stockId: 'matcha-ceremonial', qty: 0.015 },
+      { stockId: 'dairy-oat-milk', qty: 0.18 },
+      { stockId: 'coffee-timeless', qty: 0.015 },
+    ],
   },
   {
     id: 'menu-iced-matcha-cloud',
     name: 'Iced Matcha Cloud',
     category: 'Matcha',
     price: 35000,
-    ingredient: 'Rich Milk 1L & Ceremonial Matcha',
+    ingredient: 'Rich Milk 1L, Matcha & Simple Syrup',
     portions: 10,
     buffer: 3,
     onlineQuota: 6,
+    recipe: [
+      { stockId: 'matcha-ceremonial', qty: 0.015 },
+      { stockId: 'dairy-rich-milk', qty: 0.16 },
+      { stockId: 'bev-simple-syrup', qty: 0.02 },
+    ],
   },
   // Teas
   {
@@ -163,20 +267,28 @@ export const INITIAL_MENUS = [
     name: 'Peach Earl Grey Tea',
     category: 'Teas',
     price: 25000,
-    ingredient: 'Earl Grey Loose Leaf & Peach Puree',
+    ingredient: 'Hojicha/Tea Base & Simple Syrup',
     portions: 22,
     buffer: 5,
     onlineQuota: 12,
+    recipe: [
+      { stockId: 'matcha-hojicha', qty: 0.01 },
+      { stockId: 'bev-simple-syrup', qty: 0.025 },
+    ],
   },
   {
     id: 'menu-yuzu-chamomile',
     name: 'Yuzu Honey Chamomile',
     category: 'Teas',
     price: 27000,
-    ingredient: 'Chamomile Tea & Yuzu Marmalade',
+    ingredient: 'Simple Syrup & Palm Sugar',
     portions: 19,
     buffer: 4,
     onlineQuota: 10,
+    recipe: [
+      { stockId: 'bev-simple-syrup', qty: 0.025 },
+      { stockId: 'bev-palm-sugar', qty: 0.015 },
+    ],
   },
 ];
 
@@ -354,7 +466,134 @@ export const INITIAL_INVENTORY = [
       },
     ],
   },
+  {
+    id: 'matcha',
+    title: 'Matcha',
+    subtitle: 'Uji ceremonial matcha & roasted hojicha powders.',
+    cardWidth: 320,
+    items: [
+      {
+        id: 'matcha-ceremonial',
+        name: 'Ceremonial\nMatcha',
+        brand: 'Uji House',
+        quantity: 0.45,
+        unit: 'kg',
+        lowThreshold: 0.25,
+        warnThreshold: 0.5,
+        artwork: 'matcha',
+        supplier: 'PT Uji Tea Indonesia',
+        unitCost: 620000,
+        dailyUsage: 0.08,
+        onlineBuffer: 0.1,
+      },
+      {
+        id: 'matcha-hojicha',
+        name: 'Roasted\nHojicha',
+        brand: 'Uji House',
+        quantity: 0.8,
+        unit: 'kg',
+        lowThreshold: 0.2,
+        warnThreshold: 0.4,
+        artwork: 'hojicha',
+        supplier: 'PT Uji Tea Indonesia',
+        unitCost: 420000,
+        dailyUsage: 0.05,
+        onlineBuffer: 0.1,
+      },
+    ],
+  },
+  {
+    id: 'beverage-stuff',
+    title: 'Beverage Stuff',
+    subtitle: 'Syrups, palm sugar, sauces & dutched cocoa for bar prep.',
+    cardWidth: 320,
+    items: [
+      {
+        id: 'bev-simple-syrup',
+        name: 'Simple\nSyrup',
+        brand: 'House Prep',
+        quantity: 3.2,
+        unit: 'L',
+        lowThreshold: 1,
+        warnThreshold: 2,
+        artwork: 'syrup',
+        supplier: 'Toko Barista Bogor',
+        unitCost: 28000,
+        dailyUsage: 0.6,
+        onlineBuffer: 0.5,
+      },
+      {
+        id: 'bev-vanilla-syrup',
+        name: 'Vanilla\nSyrup',
+        brand: 'Monin',
+        quantity: 1.5,
+        unit: 'L',
+        lowThreshold: 0.8,
+        warnThreshold: 1.6,
+        artwork: 'syrup',
+        supplier: 'Toko Barista Bogor',
+        unitCost: 135000,
+        dailyUsage: 0.2,
+        onlineBuffer: 0.3,
+      },
+      {
+        id: 'bev-caramel-sauce',
+        name: 'Caramel\nSauce',
+        brand: 'Davinci',
+        quantity: 2.0,
+        unit: 'kg',
+        lowThreshold: 0.5,
+        warnThreshold: 1.0,
+        artwork: 'syrup',
+        supplier: 'Toko Barista Bogor',
+        unitCost: 110000,
+        dailyUsage: 0.25,
+        onlineBuffer: 0.3,
+      },
+      {
+        id: 'bev-palm-sugar',
+        name: 'Palm Sugar\n(Gula Aren)',
+        brand: 'Lokal Organik',
+        quantity: 2.4,
+        unit: 'kg',
+        lowThreshold: 1,
+        warnThreshold: 2,
+        artwork: 'sugar',
+        supplier: 'Koperasi Aren Sunda',
+        unitCost: 38000,
+        dailyUsage: 0.45,
+        onlineBuffer: 0.4,
+      },
+      {
+        id: 'bev-cocoa-powder',
+        name: 'Dutched\nCocoa',
+        brand: 'Van Houten',
+        quantity: 1.8,
+        unit: 'kg',
+        lowThreshold: 0.5,
+        warnThreshold: 1,
+        artwork: 'cocoa',
+        supplier: 'Toko Bahan Kue Jaya',
+        unitCost: 145000,
+        dailyUsage: 0.18,
+        onlineBuffer: 0.2,
+      },
+    ],
+  },
 ];
+
+export function computeMaxPortions(menu, allItems) {
+  if (!menu.recipe || menu.recipe.length === 0) return menu.portions;
+  const itemMap = new Map(allItems.map((i) => [i.id, i]));
+  let minPossible = Infinity;
+  for (const ing of menu.recipe) {
+    const stock = itemMap.get(ing.stockId);
+    if (!stock || !ing.qty || ing.qty <= 0) continue;
+    const canMake = Math.floor(stock.quantity / ing.qty);
+    if (canMake < minPossible) minPossible = canMake;
+  }
+  return minPossible === Infinity ? menu.portions : minPossible;
+}
 
 export function getStockLevel(item) {
   if (item.quantity <= item.lowThreshold) return 'critical';

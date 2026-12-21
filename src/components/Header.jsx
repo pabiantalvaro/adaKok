@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import andbrewLogo from '../assets/andbrew coffee logo.png';
 
 const TABS = [
   { id: 'stocks', label: 'stocks' },
@@ -13,7 +14,6 @@ export default function Header({
   requestCount,
   onAddClick,
   isOwner,
-  brandName,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -39,15 +39,10 @@ export default function Header({
         <button
           type="button"
           onClick={() => onTabChange('stocks')}
-          className="adakok-wordmark text-[42px] sm:text-[48px] font-bold leading-none tracking-[-0.01em] cursor-pointer select-none shrink-0"
+          className="adakok-wordmark font-display text-[38px] sm:text-[44px] font-bold leading-none tracking-[-0.01em] cursor-pointer select-none shrink-0"
         >
           AdaKok
         </button>
-        {brandName && (
-          <span className="hidden md:inline-block text-[13px] font-bold px-3 py-1 rounded-full bg-[#F9AD66]/20 dark:bg-[#F9AD66]/15 text-[#532F0E]/80 dark:text-[#F9AD66] truncate">
-            {brandName}
-          </span>
-        )}
       </div>
 
       {/* Center: Pill Segmented NavBar */}
@@ -133,19 +128,24 @@ export default function Header({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2.5 w-[168px] rounded-[20px] bg-white dark:bg-[#241C17] border border-[#EAE6E6] dark:border-[#3E3129] shadow-xl p-1.5 z-50">
+            <div className="absolute right-0 mt-2.5 w-[188px] rounded-[20px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3E3129] shadow-xl p-1.5 z-50">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onTabChange('account');
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-[14px] text-[16px] font-bold cursor-pointer transition-colors ${
+                className={`w-full text-left px-3 py-2.5 rounded-[14px] text-[15px] font-bold cursor-pointer transition-colors flex items-center gap-2.5 ${
                   activeTab === 'account'
                     ? 'bg-[#F96666] text-white'
                     : 'text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F5F5F5] dark:hover:bg-[#332721]'
                 }`}
               >
+                <img
+                  src={andbrewLogo}
+                  alt="andbrew logo"
+                  className="w-6 h-6 rounded-full object-cover bg-white border border-[#EFE6DE] shrink-0"
+                />
                 Account
               </button>
               <button
@@ -154,7 +154,7 @@ export default function Header({
                   setMenuOpen(false);
                   onTabChange('settings');
                 }}
-                className={`w-full text-left px-4 py-2.5 rounded-[14px] text-[16px] font-bold cursor-pointer transition-colors mt-0.5 ${
+                className={`w-full text-left px-3 py-2.5 rounded-[14px] text-[15px] font-bold cursor-pointer transition-colors mt-0.5 ${
                   activeTab === 'settings'
                     ? 'bg-[#F96666] text-white'
                     : 'text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F5F5F5] dark:hover:bg-[#332721]'

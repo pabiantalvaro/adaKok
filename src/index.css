@@ -3,6 +3,7 @@
 
 @theme {
   --font-serif: "Averia Serif Libre", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --color-coral: #F96666;
   --color-peach: #F9AD66;
   --color-amber-warn: #F7C363;
@@ -12,18 +13,33 @@
 }
 
 @layer base {
+  html,
   body {
-    font-family: "Averia Serif Libre", Georgia, serif;
-    background-color: #ffffff;
-    color: #000000;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #FFFAF5;
+    color: #23150C;
     margin: 0;
+    min-height: 100%;
     transition: background-color 200ms ease, color 200ms ease;
   }
 
-  .dark body {
-    background-color: #16110E;
+  html.dark,
+  html.dark body {
+    background-color: #120D0A;
     color: #FBF1E8;
   }
+}
+
+.font-display {
+  font-family: "Averia Serif Libre", Georgia, serif;
+}
+
+.card-elevated {
+  box-shadow: 0 2px 10px rgba(83, 47, 14, 0.05), 0 1px 2px rgba(83, 47, 14, 0.04);
+}
+
+.dark .card-elevated {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
 .adakok-wordmark {
