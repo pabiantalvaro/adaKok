@@ -16,8 +16,7 @@ export default function SettingsPage({
   onSetStockQty,
   menus,
   onUpdateMenuField,
-  kasbon,
-  onUpdateKasbon,
+  auditLog = [],
   onResetDemo,
   onExportJson,
   onImportJson,
@@ -264,7 +263,6 @@ export default function SettingsPage({
           {[
             { id: 'stocks', label: 'Stocks' },
             { id: 'menus', label: 'Menus' },
-            { id: 'kasbon', label: 'Kasbon' },
           ].map((t) => (
             <button
               key={t.id}
@@ -378,32 +376,32 @@ export default function SettingsPage({
           </div>
         )}
 
-        {dataTab === 'kasbon' && (
-          <div className="rounded-[18px] bg-white dark:bg-[#1A1410] border border-[#E7E2E2] dark:border-[#3E3129] divide-y divide-[#EFECEC] dark:divide-[#2E241E]">
-            {kasbon.map((k) => (
-              <div
-                key={k.id}
-                className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div>
-                  <p className="text-[16px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
-                    {k.name}
-                  </p>
-                  <p className="text-[12px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60">{k.due}</p>
-                </div>
-                <div className="flex items-center gap-1.5 text-[13px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70">
-                  <span>Rp</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={5000}
-                    value={k.amount}
-                    onChange={(e) =>
-                      onUpdateKasbon(k.id, Math.max(0, Number(e.target.value) || 0))
-                    }
-                    className="w-[120px] h-[36px] px-3 rounded-[10px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#DFD8D8] dark:border-[#3E3129] text-right font-bold text-[#532F0E] dark:text-[#FBF1E8]"
-                  />
-                </div>
+      </div>
+
+      {/* Activity History (moved from Menus) */}
+      <div className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-7 flex flex-col gap-4">
+        <div>
+          <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
+            Activity History
+          </h3>
+          <p className="text-[14px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5">
+            Catatan append-only untuk setiap perubahan stok, menu, dan persetujuan PO.
+          </p>
+        </div>
+        {auditLog.length === 0 ? (
+          <p className="text-[14px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 py-2">
+            Belum ada aktivitas tercatat.
+          </p>
+        ) : (
+          <div className="rounded-[18px] bg-white dark:bg-[#1A1410] border border-[#E7E2E2] dark:border-[#3E3129] divide-y divide-[#EFECEC] dark:divide-[#2E241E] max-h-[300px] overflow-y-auto">
+            {auditLog.map((entry) => (
+              <div key={entry.id} className="px-4 py-3 flex items-center justify-between gap-4">
+                <span className="text-[14px] text-[#532F0E] dark:text-[#FBF1E8]">
+                  {entry.text}
+                </span>
+                <span className="text-[12px] text-[#532F0E]/55 dark:text-[#F2DEC9]/55 shrink-0 tabular-nums">
+                  {entry.time}
+                </span>
               </div>
             ))}
           </div>

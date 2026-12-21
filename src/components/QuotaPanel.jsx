@@ -33,9 +33,6 @@ export default function QuotaPanel({
   onBufferChange,
   onSimulateOrder,
   onSelectMenu,
-  auditLog,
-  kasbon,
-  isOwner,
 }) {
   const [viewMode, setViewMode] = useState('cards'); // 'cards' | 'list' | 'gallery'
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -486,66 +483,6 @@ export default function QuotaPanel({
           })}
         </div>
       )}
-
-      {/* Bottom Two-Column: Kasbon Pelanggan & Audit Log */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
-        {isOwner && (
-          <div className="rounded-[24px] bg-white dark:bg-[#201813] p-6 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated">
-            <h3 className="font-display text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-              Kasbon pelanggan
-            </h3>
-            <p className="text-[13px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5 mb-4">
-              Kasbon belum tertagih tidak dihitung sebagai kas tersedia.
-            </p>
-            <div className="flex flex-col divide-y divide-[#F2EAE2] dark:divide-[#2E241E]">
-              {kasbon.map((k) => (
-                <div key={k.id} className="py-3 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[16px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-                      {k.name}
-                    </p>
-                    <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65">{k.due}</p>
-                  </div>
-                  <span className="text-[16px] font-bold text-[#532F0E] dark:text-[#FBF1E8] tabular-nums">
-                    {formatRupiah(k.amount)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div
-          className={`rounded-[24px] bg-white dark:bg-[#201813] p-6 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated ${
-            !isOwner ? 'lg:col-span-2' : ''
-          }`}
-        >
-          <h3 className="font-display text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-            Jejak setiap aksi
-          </h3>
-          <p className="text-[13px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5 mb-4">
-            Catatan append-only — tidak dapat dihapus.
-          </p>
-          {auditLog.length === 0 ? (
-            <p className="text-[14px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 py-4">
-              Belum ada aktivitas. Coba simulasikan pesanan atau ubah stok.
-            </p>
-          ) : (
-            <div className="flex flex-col divide-y divide-[#F2EAE2] dark:divide-[#2E241E] max-h-[260px] overflow-y-auto pr-1">
-              {auditLog.map((entry) => (
-                <div key={entry.id} className="py-2.5 flex items-center justify-between gap-4">
-                  <span className="text-[14px] text-[#23150C] dark:text-[#FBF1E8]">
-                    {entry.text}
-                  </span>
-                  <span className="text-[12px] text-[#532F0E]/55 dark:text-[#F2DEC9]/55 shrink-0 tabular-nums">
-                    {entry.time}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

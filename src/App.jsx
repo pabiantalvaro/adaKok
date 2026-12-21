@@ -660,9 +660,6 @@ export default function App() {
               onBufferChange={handleBufferChange}
               onSimulateOrder={handleSimulateOrder}
               onSelectMenu={(m) => setSelectedMenuId(m.id)}
-              auditLog={auditLog}
-              kasbon={kasbon}
-              isOwner={isOwner}
             />
           )}
 
@@ -977,8 +974,7 @@ export default function App() {
               onSetStockQty={handleSetStockQty}
               menus={menus}
               onUpdateMenuField={handleUpdateMenuField}
-              kasbon={kasbon}
-              onUpdateKasbon={handleUpdateKasbon}
+              auditLog={auditLog}
               onResetDemo={handleResetDemo}
               onExportJson={handleExportJson}
               onImportJson={handleImportJson}
