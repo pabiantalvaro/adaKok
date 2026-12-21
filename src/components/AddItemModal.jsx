@@ -21,6 +21,7 @@ export default function AddItemModal({
   const [price, setPrice] = useState('32000');
   const [portions, setPortions] = useState('12');
   const [buffer, setBuffer] = useState('3');
+  const [imageUrl, setImageUrl] = useState('');
   const [recipe, setRecipe] = useState(() =>
     allItems[0] ? [{ stockId: allItems[0].id, qty: '0.15' }] : []
   );
@@ -83,6 +84,7 @@ export default function AddItemModal({
         portions: Math.max(0, Number(portions) || 0),
         buffer: Math.max(0, Number(buffer) || 0),
         onlineQuota: Math.max(1, Number(portions) || 1),
+        image: imageUrl.trim() || null,
         recipe: cleanRecipe,
       });
     }
@@ -176,6 +178,13 @@ export default function AddItemModal({
               <Input label="Initial Portions" type="number" value={portions} onChange={setPortions} />
               <Input label="Dine-in Buffer" type="number" value={buffer} onChange={setBuffer} />
             </div>
+
+            <Input
+              label="Image URL or Path"
+              value={imageUrl}
+              onChange={setImageUrl}
+              placeholder="/menus/your-image.png or https://..."
+            />
 
             {/* Recipe (BOM) Builder */}
             <div className="pt-2 border-t border-[#EFE6DE] dark:border-[#3A2E26] flex flex-col gap-2.5">

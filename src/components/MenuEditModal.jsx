@@ -174,10 +174,14 @@ export default function MenuEditModal({
               placeholder={
                 imageUrl.startsWith('data:')
                   ? 'Local image attached (upload again to replace)'
-                  : 'Or paste image URL...'
+                  : 'Paste URL or path (e.g. /menus/latte.png)'
               }
               className="h-[34px] px-3 rounded-[10px] bg-white dark:bg-[#201813] border border-[#E5DAD0] dark:border-[#3E3129] text-[12px] text-[#532F0E] dark:text-[#FBF1E8] focus:outline-none focus:border-[#F96666] disabled:opacity-60"
             />
+            <p className="text-[11px] text-[#532F0E]/55 dark:text-[#F2DEC9]/50 leading-snug">
+              Tip: drop files in <code className="font-mono">public/menus/</code> and enter{' '}
+              <code className="font-mono">/menus/file.png</code>
+            </p>
           </div>
         </div>
 
