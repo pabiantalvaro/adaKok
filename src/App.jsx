@@ -6,6 +6,7 @@ import QuotaPanel from './components/QuotaPanel';
 import AccountPage from './components/AccountPage';
 import SettingsPage from './components/SettingsPage';
 import AddItemModal from './components/AddItemModal';
+import MenuEditModal from './components/MenuEditModal';
 import {
   HOURLY_PULSE,
   INITIAL_AUDIT_LOG,
@@ -33,6 +34,7 @@ export default function App() {
   const [kasbon, setKasbon] = useState(() => deepClone(INITIAL_KASBON));
   const [cashAvailable, setCashAvailable] = useState(OUTLET_META.cashAvailable);
   const [selectedItemId, setSelectedItemId] = useState(null);
+  const [selectedMenuId, setSelectedMenuId] = useState(null);
   const [addMode, setAddMode] = useState(null);
   const [requests, setRequests] = useState([]);
   const [toast, setToast] = useState(null);
@@ -77,6 +79,11 @@ export default function App() {
   const selectedItem = useMemo(
     () => allItems.find((i) => i.id === selectedItemId) ?? null,
     [allItems, selectedItemId]
+  );
+
+  const selectedMenu = useMemo(
+    () => menus.find((m) => m.id === selectedMenuId) ?? null,
+    [menus, selectedMenuId]
   );
 
   const criticalCount = useMemo(
@@ -239,6 +246,21 @@ export default function App() {
     setMenus((prev) => [newMenu, ...prev]);
     addLog(`Added menu item: ${newMenu.name} (${newMenu.category})`);
     showToast(`Added ${newMenu.name} to menus`);
+  }
+
+  function handleSaveMenu(updated) {
+    setMenus((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+    addLog(`Updated menu: ${updated.name}`);
+    showToast(`Saved ${updated.name}`);
+  }
+
+  function handleDeleteMenu(menuId) {
+    const target = menus.find((m) => m.id === menuId);
+    setMenus((prev) => prev.filter((m) => m.id !== menuId));
+    if (target) {
+      addLog(`Deleted menu: ${target.name}`);
+      showToast(`Deleted ${target.name}`);
+    }
   }
 
   function handleUpdateKasbon(id, amount) {
@@ -558,6 +580,7 @@ export default function App() {
               brandName={brand.brandName}
               onBufferChange={handleBufferChange}
               onSimulateOrder={handleSimulateOrder}
+              onSelectMenu={(m) => setSelectedMenuId(m.id)}
               auditLog={auditLog}
               kasbon={kasbon}
               isOwner={isOwner}
@@ -869,6 +892,15 @@ export default function App() {
           allItems={allItems}
           onAddStock={handleAddStock}
           onAddMenu={handleAddMenu}
+        />
+
+        <MenuEditModal
+          menu={selectedMenu}
+          allItems={allItems}
+          isOwner={isOwner}
+          onClose={() => setSelectedMenuId(null)}
+          onSave={handleSaveMenu}
+          onDelete={handleDeleteMenu}
         />
 
         {toast && (

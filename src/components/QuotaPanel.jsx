@@ -12,6 +12,7 @@ export default function QuotaPanel({
   brandName,
   onBufferChange,
   onSimulateOrder,
+  onSelectMenu,
   auditLog,
   kasbon,
   isOwner,
@@ -185,21 +186,31 @@ export default function QuotaPanel({
             return (
               <div
                 key={m.id}
-                className="rounded-[24px] bg-white dark:bg-[#201813] p-5 flex flex-col gap-3.5 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated"
+                onClick={() => onSelectMenu?.(m)}
+                className="rounded-[24px] bg-white dark:bg-[#201813] p-5 flex flex-col gap-3.5 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated cursor-pointer hover:border-[#F96666]/60 transition-colors"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 ${accent.pill}`}>
-                      <i className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
-                      {m.category}
-                    </span>
-                    <h3 className="text-[20px] font-bold text-[#23150C] dark:text-[#FBF1E8] leading-snug">
-                      {m.name}
-                    </h3>
-                    <p className="text-[13px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5 tabular-nums">
-                      {m.price ? `${formatRupiah(m.price)}` : ''}
-                      {m.recipe?.length ? ` · Stock allows ~${maxFromStock} porsi` : ''}
-                    </p>
+                  <div className="flex items-start gap-3 min-w-0">
+                    {m.image && (
+                      <img
+                        src={m.image}
+                        alt={m.name}
+                        className="w-14 h-14 rounded-[14px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5 ${accent.pill}`}>
+                        <i className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
+                        {m.category}
+                      </span>
+                      <h3 className="text-[20px] font-bold text-[#23150C] dark:text-[#FBF1E8] leading-snug truncate">
+                        {m.name}
+                      </h3>
+                      <p className="text-[13px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5 tabular-nums">
+                        {m.price ? `${formatRupiah(m.price)}` : ''}
+                        {m.recipe?.length ? ` · Stock allows ~${maxFromStock} porsi` : ''}
+                      </p>
+                    </div>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 tabular-nums ${
@@ -259,7 +270,10 @@ export default function QuotaPanel({
                       Total <b className="text-[#23150C] dark:text-[#FBF1E8]">{m.portions}</b>
                     </span>
                   </div>
-                  <label className="flex items-center gap-2 font-bold">
+                  <label
+                    className="flex items-center gap-2 font-bold"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <input
                       type="range"
                       min={0}
@@ -271,7 +285,7 @@ export default function QuotaPanel({
                   </label>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-0.5">
+                <div className="flex flex-wrap gap-2 pt-0.5" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     disabled={onlineAvail === 0}
@@ -324,15 +338,27 @@ export default function QuotaPanel({
                 return (
                   <tr
                     key={m.id}
-                    className="border-t border-[#F2EAE2] dark:border-[#2E241E] hover:bg-[#FFFAF5] dark:hover:bg-[#261D18] transition-colors"
+                    onClick={() => onSelectMenu?.(m)}
+                    className="border-t border-[#F2EAE2] dark:border-[#2E241E] hover:bg-[#FFFAF5] dark:hover:bg-[#261D18] transition-colors cursor-pointer"
                   >
                     <td className="py-3.5 px-5">
-                      <p className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-                        {m.name}
-                      </p>
-                      <span className={`inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${accent.pill}`}>
-                        {m.category}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        {m.image && (
+                          <img
+                            src={m.image}
+                            alt={m.name}
+                            className="w-10 h-10 rounded-[10px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
+                          />
+                        )}
+                        <div>
+                          <p className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+                            {m.name}
+                          </p>
+                          <span className={`inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${accent.pill}`}>
+                            {m.category}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3.5 px-5 text-[14px] font-semibold text-[#532F0E] dark:text-[#FBF1E8]">
                       {formatRupiah(m.price || 0)}
@@ -383,14 +409,33 @@ export default function QuotaPanel({
             return (
               <div
                 key={m.id}
-                className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-hidden card-elevated flex flex-col"
+                onClick={() => onSelectMenu?.(m)}
+                className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-hidden card-elevated flex flex-col cursor-pointer hover:border-[#F96666]/60 transition-colors"
               >
-                <div className={`h-24 bg-gradient-to-br ${accent.tint} p-5 flex items-end justify-between`}>
-                  <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/85 dark:bg-[#16110E]/75 ${accent.pill}`}>
+                <div
+                  className={`h-32 bg-gradient-to-br ${accent.tint} p-5 flex items-end justify-between relative overflow-hidden`}
+                >
+                  {m.image && (
+                    <img
+                      src={m.image}
+                      alt={m.name}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
+                  {m.image && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+                  )}
+                  <span
+                    className={`relative z-10 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/90 dark:bg-[#16110E]/80 ${accent.pill}`}
+                  >
                     <i className={`w-1.5 h-1.5 rounded-full ${accent.dot}`} />
                     {m.category}
                   </span>
-                  <span className="text-[18px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] tabular-nums">
+                  <span
+                    className={`relative z-10 text-[18px] font-extrabold tabular-nums ${
+                      m.image ? 'text-white drop-shadow' : 'text-[#23150C] dark:text-[#FBF1E8]'
+                    }`}
+                  >
                     {formatRupiah(m.price || 0)}
                   </span>
                 </div>
