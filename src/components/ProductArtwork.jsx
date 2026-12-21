@@ -1,11 +1,11 @@
 import React from 'react';
-import richMilkImg from '../assets/diamond rich-milk.png';
-import oatsideImg from '../assets/oatside oat-milk.png';
-import segitigaBiruImg from '../assets/bogasari segitiga-biru.png';
-import cakraKembarImg from '../assets/bogasari cakra-kembar.png';
-import kunciBiruImg from '../assets/bogasari kunci-biru.png';
-import timelessImg from '../assets/hayati timeless.png';
-import watermelonCandyImg from '../assets/hayati watermelon-candy.png';
+import richMilkImg from '../assets/stocks/diamond rich-milk.png';
+import oatsideImg from '../assets/stocks/oatside oat-milk.png';
+import segitigaBiruImg from '../assets/stocks/bogasari segitiga-biru.png';
+import cakraKembarImg from '../assets/stocks/bogasari cakra-kembar.png';
+import kunciBiruImg from '../assets/stocks/bogasari kunci-biru.png';
+import timelessImg from '../assets/stocks/hayati timeless.png';
+import watermelonCandyImg from '../assets/stocks/hayati watermelon-candy.png';
 
 const PRODUCT_IMAGES = {
   'rich-milk': { src: richMilkImg, alt: 'Diamond Rich Milk' },

@@ -246,7 +246,7 @@ export default function MenuEditModal({
                 <input
                   type="number"
                   min="0"
-                  step="0.005"
+                  step="any"
                   disabled={!isOwner}
                   value={row.qty}
                   onChange={(e) => updateRecipeRow(idx, 'qty', e.target.value)}

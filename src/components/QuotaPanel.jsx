@@ -5,6 +5,17 @@ import {
   computeMaxPortions,
   formatRupiah,
 } from '../data/inventory';
+import dirtyMatchaImg from '../assets/menus/Dirty Matcha Latte.png';
+import icedMatchaCloudImg from '../assets/menus/Iced Matcha Cloud.png';
+
+const DEFAULT_MENU_IMAGES = {
+  'menu-dirty-matcha': dirtyMatchaImg,
+  'menu-iced-matcha-cloud': icedMatchaCloudImg,
+};
+
+function getMenuImage(m) {
+  return m.image || DEFAULT_MENU_IMAGES[m.id] || null;
+}
 
 export default function QuotaPanel({
   menus,
@@ -191,9 +202,9 @@ export default function QuotaPanel({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    {m.image && (
+                    {getMenuImage(m) && (
                       <img
-                        src={m.image}
+                        src={getMenuImage(m)}
                         alt={m.name}
                         className="w-14 h-14 rounded-[14px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
                       />
@@ -343,9 +354,9 @@ export default function QuotaPanel({
                   >
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
-                        {m.image && (
+                        {getMenuImage(m) && (
                           <img
-                            src={m.image}
+                            src={getMenuImage(m)}
                             alt={m.name}
                             className="w-10 h-10 rounded-[10px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
                           />
@@ -413,16 +424,16 @@ export default function QuotaPanel({
                 className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-hidden card-elevated flex flex-col cursor-pointer hover:border-[#F96666]/60 transition-colors"
               >
                 <div
-                  className={`h-32 bg-gradient-to-br ${accent.tint} p-5 flex items-end justify-between relative overflow-hidden`}
+                  className={`h-36 bg-gradient-to-br ${accent.tint} p-5 flex items-end justify-between relative overflow-hidden`}
                 >
-                  {m.image && (
+                  {getMenuImage(m) && (
                     <img
-                      src={m.image}
+                      src={getMenuImage(m)}
                       alt={m.name}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   )}
-                  {m.image && (
+                  {getMenuImage(m) && (
                     <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
                   )}
                   <span
@@ -433,7 +444,7 @@ export default function QuotaPanel({
                   </span>
                   <span
                     className={`relative z-10 text-[18px] font-extrabold tabular-nums ${
-                      m.image ? 'text-white drop-shadow' : 'text-[#23150C] dark:text-[#FBF1E8]'
+                      getMenuImage(m) ? 'text-white drop-shadow' : 'text-[#23150C] dark:text-[#FBF1E8]'
                     }`}
                   >
                     {formatRupiah(m.price || 0)}

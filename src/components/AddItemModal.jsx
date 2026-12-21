@@ -209,7 +209,7 @@ export default function AddItemModal({
                     <input
                       type="number"
                       min="0"
-                      step="0.005"
+                      step="any"
                       value={row.qty}
                       onChange={(e) => updateRecipeRow(idx, 'qty', e.target.value)}
                       className="w-[74px] h-[38px] px-2 rounded-[10px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#E5DAD0] dark:border-[#3E3129] text-right text-[13px] font-bold tabular-nums text-[#532F0E] dark:text-[#FBF1E8]"
