@@ -52,16 +52,12 @@ export default function StockCard({ item, cardWidth = 320, onSelect }) {
       {/* Text Content on the left */}
       <div className="absolute bottom-0 left-0 h-[144px] px-6 py-5 flex flex-col justify-start z-10 pointer-events-none max-w-[60%]">
         <h3
-          className={`font-bold leading-[1.08] whitespace-pre-line ${
-            isWide ? 'text-[22px]' : 'text-[28px]'
-          } ${styles.title}`}
+          className={`font-bold leading-[1.08] whitespace-pre-line text-[22px] ${styles.title}`}
         >
           {item.name}
         </h3>
         <p
-          className={`mt-1.5 font-normal leading-tight ${
-            isWide ? 'text-[20px]' : 'text-[22px]'
-          } ${styles.brand}`}
+          className={`mt-1.5 font-normal leading-tight text-[20px] ${styles.brand}`}
         >
           {item.brand}
         </p>
