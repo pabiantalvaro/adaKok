@@ -47,3 +47,11 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.buffer-hatch {
+  background: repeating-linear-gradient(
+    45deg,
+    #F96666 0 3px,
+    rgba(249, 173, 102, 0.25) 3px 8px
+  );
+}

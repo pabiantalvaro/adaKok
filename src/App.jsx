@@ -3,6 +3,7 @@ import Header from './components/Header';
 import StockCard from './components/StockCard';
 import StockAdjustModal from './components/StockAdjustModal';
 import ProfileModal from './components/ProfileModal';
+import QuotaPanel from './components/QuotaPanel';
 import {
   INITIAL_INVENTORY,
   OUTLET_META,
@@ -24,6 +25,34 @@ export default function App() {
   const [trustProgress, setTrustProgress] = useState(OUTLET_META.trustProgress);
   const [sheetFilter, setSheetFilter] = useState('all');
   const [sheetSearch, setSheetSearch] = useState('');
+  const [quotaMenus, setQuotaMenus] = useState([
+    {
+      id: 'es-kopi-susu',
+      name: 'Es Kopi Susu',
+      ingredient: 'Rich Milk 1L & Timeless',
+      portions: 24,
+      buffer: 5,
+      onlineQuota: 10,
+    },
+    {
+      id: 'oat-latte',
+      name: 'Oat Latte',
+      ingredient: 'Oat Milk 1L & Watermelon Candy',
+      portions: 9,
+      buffer: 5,
+      onlineQuota: 8,
+    },
+  ]);
+  const [auditLog, setAuditLog] = useState([
+    { id: 'init-1', text: 'System synced with GoBiz & WhatsApp Cloud API', time: '07:30' },
+  ]);
+  const kasbon = useMemo(
+    () => [
+      { id: 'kb-1', name: 'Pak Budi', due: 'Jatuh tempo besok', amount: 15000 },
+      { id: 'kb-2', name: 'Bu Rina', due: 'Jatuh tempo Jumat', amount: 42000 },
+    ],
+    []
+  );
 
   const isOwner = role === 'owner';
 
@@ -69,6 +98,40 @@ export default function App() {
   function showToast(msg) {
     setToast(msg);
     setTimeout(() => setToast(null), 2400);
+  }
+
+  function addLog(text) {
+    const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    setAuditLog((prev) => [{ id: `${Date.now()}-${Math.random()}`, text, time }, ...prev]);
+  }
+
+  function handleBufferChange(menuId, buffer) {
+    setQuotaMenus((prev) => prev.map((m) => (m.id === menuId ? { ...m, buffer } : m)));
+  }
+
+  function handleSimulateOrder(menuId, action) {
+    const target = quotaMenus.find((m) => m.id === menuId);
+    if (!target) return;
+    let msg = '';
+    setQuotaMenus((prev) =>
+      prev.map((m) => {
+        if (m.id !== menuId) return m;
+        if (action === 'gofood') {
+          msg = `Pesanan GoFood: 1 ${m.name}`;
+          return { ...m, portions: Math.max(0, m.portions - 1), onlineQuota: Math.max(0, m.onlineQuota - 1) };
+        }
+        if (action === 'dinein') {
+          msg = `Penjualan dine-in: 1 ${m.name}`;
+          return { ...m, portions: Math.max(0, m.portions - 1) };
+        }
+        msg = `Sisa kuota ${m.name} dilepas ke online`;
+        return { ...m, onlineQuota: 99 };
+      })
+    );
+    if (msg) {
+      addLog(msg);
+      showToast(msg);
+    }
   }
 
   function handleAdjust(itemId, delta) {
@@ -135,6 +198,7 @@ export default function App() {
     }
     setRequests((p) => p.filter((r) => r.id !== req.id));
     setTrustProgress((t) => Math.min(10, t + 1));
+    addLog(`PO approved & sent to ${req.supplier}: ${req.name}`);
     showToast(`PO sent to ${req.supplier} via WhatsApp`);
   }
 
@@ -150,6 +214,30 @@ export default function App() {
       <main className="flex-1 px-6 sm:px-12 pb-12 pt-4 flex flex-col gap-[36px]">
         {activeTab === 'stocks' && (
           <>
+            {/* Hero Alert Banner (mixed from Asisten Operasional) */}
+            {criticalCount > 0 && (
+              <section className="rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-[28px] sm:text-[34px] font-bold text-white leading-tight">
+                    Rich Milk 1L diperkirakan habis dalam ~1 hari.
+                  </h2>
+                  <p className="text-[16px] text-white/90 mt-1 max-w-[580px]">
+                    Keyakinan sedang. Siapkan draf PO sadar kas sebelum stok menyentuh buffer GoFood.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleAutoDraftLowStock();
+                    setActiveTab('request');
+                  }}
+                  className="h-[46px] px-6 rounded-[120px] bg-white text-[#532F0E] text-[16px] font-bold cursor-pointer hover:bg-[#FFF6EF] transition-colors shrink-0"
+                >
+                  Tinjau draf pesanan
+                </button>
+              </section>
+            )}
+
             {/* Compact Operational Snapshot */}
             <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-[24px] bg-[#F5F5F5] px-5 py-4">
@@ -245,6 +333,17 @@ export default function App() {
           </>
         )}
 
+        {activeTab === 'quota' && (
+          <QuotaPanel
+            menus={quotaMenus}
+            onBufferChange={handleBufferChange}
+            onSimulateOrder={handleSimulateOrder}
+            auditLog={auditLog}
+            kasbon={kasbon}
+            isOwner={isOwner}
+          />
+        )}
+
         {activeTab === 'request' && (
           <section className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -307,6 +406,16 @@ export default function App() {
                       <p className="text-[16px] text-[#532F0E]/75">
                         {req.brand} · {req.supplier}
                       </p>
+                      <details className="mt-2 text-[14px] text-[#532F0E]/80">
+                        <summary className="cursor-pointer font-bold text-[#F96666]">
+                          Kenapa?
+                        </summary>
+                        <p className="mt-1 max-w-[420px] leading-relaxed">
+                          Diprioritaskan karena menopang menu utama. {req.supplier} memiliki
+                          reliabilitas pengiriman tertinggi dibanding opsi termurah. Memerlukan
+                          persetujuan Tier 2 sebelum dikirim via WhatsApp.
+                        </p>
+                      </details>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right mr-2">

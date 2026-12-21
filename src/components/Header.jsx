@@ -2,6 +2,7 @@ import React from 'react';
 
 const TABS = [
   { id: 'stocks', label: 'stocks' },
+  { id: 'quota', label: 'quota' },
   { id: 'request', label: 'request' },
   { id: 'sheets', label: 'sheets' },
 ];
