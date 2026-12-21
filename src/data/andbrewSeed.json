@@ -1,0 +1,829 @@
+{
+  "theme": "dark",
+  "brand": {
+    "brandName": "andbrew coffee",
+    "outletName": "Flagship · Dramaga",
+    "tagline": "Small-batch coffee, matcha & basque bakes.",
+    "city": "Bogor, Jawa Barat",
+    "whatsapp": "+62 812-3456-7890",
+    "gobizId": "GBZ-AND-014",
+    "hours": "08:00 – 22:00 WIB",
+    "quietHours": "22:00 – 06:00 WIB",
+    "initials": "ab",
+    "businessType": "Kafe & Bakery"
+  },
+  "categories": [
+    {
+      "id": "dairy",
+      "title": "Dairy",
+      "subtitle": "Fresh milk, cheese, butter & plant-based staples tracked with FEFO batches.",
+      "cardWidth": 320,
+      "items": [
+        {
+          "id": "dairy-rich-milk",
+          "name": "Rich\nMilk 1L",
+          "brand": "Diamond",
+          "quantity": 1.75,
+          "unit": "L",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "rich-milk",
+          "supplier": "CV Sumber Susu Bogor",
+          "unitCost": 21500,
+          "dailyUsage": 1.8,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "dairy-oat-milk",
+          "name": "Oat\nMilk 1L",
+          "brand": "Oatside",
+          "quantity": 6,
+          "unit": "L",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "oatside",
+          "supplier": "PT Oatside Distribusi",
+          "unitCost": 34000,
+          "dailyUsage": 2.2,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "dairy-cream-cheese",
+          "name": "Cream\nCheese",
+          "brand": "Anchor",
+          "quantity": 4,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "cream-cheese",
+          "supplier": "CV Sumber Susu Bogor",
+          "unitCost": 138000,
+          "dailyUsage": 0.9,
+          "onlineBuffer": 1
+        },
+        {
+          "id": "dairy-whipping-cream",
+          "name": "Whipping\nCream 1L",
+          "brand": "Anchor",
+          "quantity": 5,
+          "unit": "L",
+          "lowThreshold": 1.5,
+          "warnThreshold": 3,
+          "artwork": "whipping-cream",
+          "supplier": "CV Sumber Susu Bogor",
+          "unitCost": 88000,
+          "dailyUsage": 0.8,
+          "onlineBuffer": 1
+        },
+        {
+          "id": "dairy-mascarpone",
+          "name": "Mascarpone\nCheese",
+          "brand": "Tatua",
+          "quantity": 2.5,
+          "unit": "kg",
+          "lowThreshold": 0.5,
+          "warnThreshold": 1,
+          "artwork": "mascarpone",
+          "supplier": "CV Sumber Susu Bogor",
+          "unitCost": 175000,
+          "dailyUsage": 0.35,
+          "onlineBuffer": 0.5
+        },
+        {
+          "id": "dairy-unsalted-butter",
+          "name": "Unsalted\nButter",
+          "brand": "Elle & Vire",
+          "quantity": 3.5,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "butter",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 185000,
+          "dailyUsage": 0.45,
+          "onlineBuffer": 0.5
+        },
+        {
+          "id": "dairy-condensed-milk",
+          "name": "Condensed\nMilk (SKM)",
+          "brand": "Carnation",
+          "quantity": 3,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "condensed-milk",
+          "supplier": "CV Sumber Susu Bogor",
+          "unitCost": 32000,
+          "dailyUsage": 0.4,
+          "onlineBuffer": 0.5
+        }
+      ]
+    },
+    {
+      "id": "bakings",
+      "title": "Bakings",
+      "subtitle": "Core flours, chocolates, nuts & pastry essentials for daily production.",
+      "cardWidth": 384,
+      "items": [
+        {
+          "id": "bakings-segitiga-biru",
+          "name": "Tepung\nSegitiga Biru",
+          "brand": "Bogasari",
+          "quantity": 10,
+          "unit": "kg",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "segitiga-biru",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 13500,
+          "dailyUsage": 1.5,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "bakings-cakra-kembar",
+          "name": "Tepung\nCakra Kembar",
+          "brand": "Bogasari",
+          "quantity": 12.7,
+          "unit": "kg",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "cakra-kembar",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 14500,
+          "dailyUsage": 1.4,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "bakings-kunci-biru",
+          "name": "Tepung\nKunci Biru",
+          "brand": "Bogasari",
+          "quantity": 9.8,
+          "unit": "kg",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "kunci-biru",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 14000,
+          "dailyUsage": 1.1,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "bakings-eggs",
+          "name": "Eggs",
+          "brand": "Farm Fresh",
+          "quantity": 12,
+          "unit": "tray",
+          "lowThreshold": 2,
+          "warnThreshold": 5,
+          "artwork": "eggs",
+          "supplier": "Peternakan Dramaga",
+          "unitCost": 54000,
+          "dailyUsage": 1.6,
+          "onlineBuffer": 2
+        },
+        {
+          "id": "bakings-dark-choc-chips",
+          "name": "Dark Choc\nCouverture",
+          "brand": "Callebaut 54%",
+          "quantity": 4.5,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "chocolate",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 240000,
+          "dailyUsage": 0.55,
+          "onlineBuffer": 0.5
+        },
+        {
+          "id": "bakings-walnuts",
+          "name": "Raw\nWalnuts",
+          "brand": "House Select",
+          "quantity": 2,
+          "unit": "kg",
+          "lowThreshold": 0.5,
+          "warnThreshold": 1,
+          "artwork": "walnuts",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 195000,
+          "dailyUsage": 0.25,
+          "onlineBuffer": 0.3
+        },
+        {
+          "id": "bakings-granulated-sugar",
+          "name": "Granulated\nSugar",
+          "brand": "Gulaku",
+          "quantity": 8,
+          "unit": "kg",
+          "lowThreshold": 2,
+          "warnThreshold": 4,
+          "artwork": "sugar",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 17500,
+          "dailyUsage": 0.9,
+          "onlineBuffer": 1
+        },
+        {
+          "id": "bakings-brown-sugar",
+          "name": "Soft Brown\nSugar",
+          "brand": "Ricoman",
+          "quantity": 4,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "brown-sugar",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 28000,
+          "dailyUsage": 0.5,
+          "onlineBuffer": 0.5
+        },
+        {
+          "id": "bakings-ladyfingers",
+          "name": "Ladyfingers\n(Savoiardi)",
+          "brand": "Bonomi",
+          "quantity": 3,
+          "unit": "kg",
+          "lowThreshold": 0.8,
+          "warnThreshold": 1.5,
+          "artwork": "ladyfingers",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 92000,
+          "dailyUsage": 0.35,
+          "onlineBuffer": 0.4
+        },
+        {
+          "id": "bakings-vanilla-extract",
+          "name": "Vanilla\nExtract",
+          "brand": "La Dame",
+          "quantity": 0.6,
+          "unit": "L",
+          "lowThreshold": 0.15,
+          "warnThreshold": 0.3,
+          "artwork": "vanilla",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 310000,
+          "dailyUsage": 0.04,
+          "onlineBuffer": 0.05
+        },
+        {
+          "id": "bakings-baking-soda",
+          "name": "Baking\nSoda",
+          "brand": "Arm & Hammer",
+          "quantity": 1.2,
+          "unit": "kg",
+          "lowThreshold": 0.25,
+          "warnThreshold": 0.5,
+          "artwork": "baking-soda",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 45000,
+          "dailyUsage": 0.05,
+          "onlineBuffer": 0.1
+        },
+        {
+          "id": "bakings-sea-salt",
+          "name": "Sea Salt\nFlakes",
+          "brand": "Maldon",
+          "quantity": 0.8,
+          "unit": "kg",
+          "lowThreshold": 0.15,
+          "warnThreshold": 0.3,
+          "artwork": "sea-salt",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 260000,
+          "dailyUsage": 0.04,
+          "onlineBuffer": 0.05
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "title": "Coffee",
+      "subtitle": "Specialty beans for dine-in and GoFood.",
+      "cardWidth": 320,
+      "items": [
+        {
+          "id": "coffee-timeless",
+          "name": "Timeless",
+          "brand": "Hayati",
+          "quantity": 6,
+          "unit": "bag",
+          "lowThreshold": 2,
+          "warnThreshold": 3,
+          "artwork": "timeless",
+          "supplier": "Hayati Specialty Coffee",
+          "unitCost": 135000,
+          "dailyUsage": 0.9,
+          "onlineBuffer": 1
+        },
+        {
+          "id": "coffee-watermelon-candy",
+          "name": "Watermelon\nCandy",
+          "brand": "Hayati",
+          "quantity": 2.1,
+          "unit": "bag",
+          "lowThreshold": 2,
+          "warnThreshold": 3,
+          "artwork": "watermelon-candy",
+          "supplier": "Hayati Specialty Coffee",
+          "unitCost": 165000,
+          "dailyUsage": 0.6,
+          "onlineBuffer": 1
+        }
+      ]
+    },
+    {
+      "id": "matcha",
+      "title": "Matcha",
+      "subtitle": "Uji ceremonial matcha & roasted hojicha powders.",
+      "cardWidth": 320,
+      "items": [
+        {
+          "id": "matcha-ceremonial",
+          "name": "Ceremonial\nMatcha",
+          "brand": "Uji House",
+          "quantity": 0.45,
+          "unit": "kg",
+          "lowThreshold": 0.25,
+          "warnThreshold": 0.5,
+          "artwork": "matcha",
+          "supplier": "PT Uji Tea Indonesia",
+          "unitCost": 620000,
+          "dailyUsage": 0.08,
+          "onlineBuffer": 0.1
+        },
+        {
+          "id": "matcha-hojicha",
+          "name": "Roasted\nHojicha",
+          "brand": "Uji House",
+          "quantity": 0.8,
+          "unit": "kg",
+          "lowThreshold": 0.2,
+          "warnThreshold": 0.4,
+          "artwork": "hojicha",
+          "supplier": "PT Uji Tea Indonesia",
+          "unitCost": 420000,
+          "dailyUsage": 0.05,
+          "onlineBuffer": 0.1
+        }
+      ]
+    },
+    {
+      "id": "tea",
+      "title": "Tea & Infusions",
+      "subtitle": "Loose-leaf teas & fruit purees for non-coffee bar.",
+      "cardWidth": 320,
+      "items": [
+        {
+          "id": "tea-earl-grey",
+          "name": "Earl Grey\nLoose Leaf",
+          "brand": "Dilmah / Artisan",
+          "quantity": 0.9,
+          "unit": "kg",
+          "lowThreshold": 0.2,
+          "warnThreshold": 0.4,
+          "artwork": "tea",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 285000,
+          "dailyUsage": 0.06,
+          "onlineBuffer": 0.1
+        },
+        {
+          "id": "tea-chamomile",
+          "name": "Chamomile\nBlossoms",
+          "brand": "Artisan Tea",
+          "quantity": 0.7,
+          "unit": "kg",
+          "lowThreshold": 0.2,
+          "warnThreshold": 0.35,
+          "artwork": "tea",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 320000,
+          "dailyUsage": 0.04,
+          "onlineBuffer": 0.1
+        },
+        {
+          "id": "tea-peach-puree",
+          "name": "Peach\nPuree",
+          "brand": "Monin",
+          "quantity": 2.2,
+          "unit": "L",
+          "lowThreshold": 0.8,
+          "warnThreshold": 1.5,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 155000,
+          "dailyUsage": 0.3,
+          "onlineBuffer": 0.4
+        },
+        {
+          "id": "tea-yuzu-puree",
+          "name": "Yuzu Honey\nPuree",
+          "brand": "Odk / K-Import",
+          "quantity": 1.8,
+          "unit": "L",
+          "lowThreshold": 0.6,
+          "warnThreshold": 1.2,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 175000,
+          "dailyUsage": 0.25,
+          "onlineBuffer": 0.3
+        }
+      ]
+    },
+    {
+      "id": "beverage-stuff",
+      "title": "Beverage Stuff",
+      "subtitle": "Syrups, palm sugar, sauces, frappe base & ice for bar prep.",
+      "cardWidth": 320,
+      "items": [
+        {
+          "id": "bev-simple-syrup",
+          "name": "Simple\nSyrup",
+          "brand": "House Prep",
+          "quantity": 3.2,
+          "unit": "L",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 28000,
+          "dailyUsage": 0.6,
+          "onlineBuffer": 0.5
+        },
+        {
+          "id": "bev-vanilla-syrup",
+          "name": "Vanilla\nSyrup",
+          "brand": "Monin",
+          "quantity": 1.5,
+          "unit": "L",
+          "lowThreshold": 0.8,
+          "warnThreshold": 1.6,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 135000,
+          "dailyUsage": 0.2,
+          "onlineBuffer": 0.3
+        },
+        {
+          "id": "bev-caramel-sauce",
+          "name": "Caramel\nSauce",
+          "brand": "Davinci",
+          "quantity": 2,
+          "unit": "kg",
+          "lowThreshold": 0.5,
+          "warnThreshold": 1,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 110000,
+          "dailyUsage": 0.25,
+          "onlineBuffer": 0.3
+        },
+        {
+          "id": "bev-mocha-sauce",
+          "name": "Dark Choc\nSauce",
+          "brand": "Davinci",
+          "quantity": 2.4,
+          "unit": "kg",
+          "lowThreshold": 0.6,
+          "warnThreshold": 1.2,
+          "artwork": "syrup",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 125000,
+          "dailyUsage": 0.3,
+          "onlineBuffer": 0.3
+        },
+        {
+          "id": "bev-frappe-base",
+          "name": "Frappe Base\nPowder",
+          "brand": "Ghirardelli / Arkadia",
+          "quantity": 3,
+          "unit": "kg",
+          "lowThreshold": 0.8,
+          "warnThreshold": 1.5,
+          "artwork": "powder",
+          "supplier": "Toko Barista Bogor",
+          "unitCost": 145000,
+          "dailyUsage": 0.35,
+          "onlineBuffer": 0.4
+        },
+        {
+          "id": "bev-palm-sugar",
+          "name": "Palm Sugar\n(Gula Aren)",
+          "brand": "Lokal Organik",
+          "quantity": 2.4,
+          "unit": "kg",
+          "lowThreshold": 1,
+          "warnThreshold": 2,
+          "artwork": "sugar",
+          "supplier": "Koperasi Aren Sunda",
+          "unitCost": 38000,
+          "dailyUsage": 0.45,
+          "onlineBuffer": 0.4
+        },
+        {
+          "id": "bev-cocoa-powder",
+          "name": "Dutched\nCocoa",
+          "brand": "Van Houten",
+          "quantity": 1.8,
+          "unit": "kg",
+          "lowThreshold": 0.5,
+          "warnThreshold": 1,
+          "artwork": "cocoa",
+          "supplier": "Toko Bahan Kue Jaya",
+          "unitCost": 145000,
+          "dailyUsage": 0.18,
+          "onlineBuffer": 0.2
+        },
+        {
+          "id": "bev-ice-cubes",
+          "name": "Crystal Ice\nCubes",
+          "brand": "Es Kristal Bogor",
+          "quantity": 35,
+          "unit": "kg",
+          "lowThreshold": 10,
+          "warnThreshold": 20,
+          "artwork": "ice",
+          "supplier": "Agen Es Kristal Dramaga",
+          "unitCost": 3500,
+          "dailyUsage": 12,
+          "onlineBuffer": 5
+        }
+      ]
+    }
+  ],
+  "menus": [
+    {
+      "id": "menu-sea-salt-choc-cookie",
+      "name": "Sea Salt Choc Chip Cookie",
+      "category": "Cookies",
+      "price": 24000,
+      "ingredient": "Segitiga Biru, Butter, Dark Choc & Sea Salt",
+      "portions": 18,
+      "buffer": 4,
+      "onlineQuota": 10,
+      "recipe": [
+        { "stockId": "bakings-segitiga-biru", "qty": 0.045 },
+        { "stockId": "dairy-unsalted-butter", "qty": 0.028 },
+        { "stockId": "bakings-brown-sugar", "qty": 0.025 },
+        { "stockId": "bakings-granulated-sugar", "qty": 0.01 },
+        { "stockId": "bakings-eggs", "qty": 0.012 },
+        { "stockId": "bakings-dark-choc-chips", "qty": 0.035 },
+        { "stockId": "bev-cocoa-powder", "qty": 0.008 },
+        { "stockId": "bakings-baking-soda", "qty": 0.002 },
+        { "stockId": "bakings-vanilla-extract", "qty": 0.002 },
+        { "stockId": "bakings-sea-salt", "qty": 0.001 }
+      ]
+    },
+    {
+      "id": "menu-brown-butter-walnut",
+      "name": "Brown Butter Walnut Cookie",
+      "category": "Cookies",
+      "price": 26000,
+      "ingredient": "Cakra Kembar, Brown Butter, Walnuts & Brown Sugar",
+      "portions": 12,
+      "buffer": 3,
+      "onlineQuota": 6,
+      "recipe": [
+        { "stockId": "bakings-cakra-kembar", "qty": 0.05 },
+        { "stockId": "dairy-unsalted-butter", "qty": 0.032 },
+        { "stockId": "bakings-brown-sugar", "qty": 0.03 },
+        { "stockId": "bakings-eggs", "qty": 0.012 },
+        { "stockId": "bakings-walnuts", "qty": 0.028 },
+        { "stockId": "bakings-baking-soda", "qty": 0.002 },
+        { "stockId": "bakings-vanilla-extract", "qty": 0.002 },
+        { "stockId": "bakings-sea-salt", "qty": 0.001 }
+      ]
+    },
+    {
+      "id": "menu-classic-basque",
+      "name": "Classic Basque Burnt Cheesecake",
+      "category": "Cakes",
+      "price": 42000,
+      "ingredient": "Cream Cheese, Whipping Cream, Eggs & Kunci Biru",
+      "portions": 10,
+      "buffer": 3,
+      "onlineQuota": 5,
+      "recipe": [
+        { "stockId": "dairy-cream-cheese", "qty": 0.09 },
+        { "stockId": "dairy-whipping-cream", "qty": 0.055 },
+        { "stockId": "bakings-granulated-sugar", "qty": 0.03 },
+        { "stockId": "bakings-eggs", "qty": 0.025 },
+        { "stockId": "bakings-kunci-biru", "qty": 0.01 },
+        { "stockId": "bakings-vanilla-extract", "qty": 0.003 }
+      ]
+    },
+    {
+      "id": "menu-matcha-basque",
+      "name": "Matcha Basque Cheesecake",
+      "category": "Cakes",
+      "price": 46000,
+      "ingredient": "Ceremonial Matcha, Cream Cheese & Whipping Cream",
+      "portions": 7,
+      "buffer": 2,
+      "onlineQuota": 4,
+      "recipe": [
+        { "stockId": "dairy-cream-cheese", "qty": 0.09 },
+        { "stockId": "dairy-whipping-cream", "qty": 0.055 },
+        { "stockId": "matcha-ceremonial", "qty": 0.012 },
+        { "stockId": "bakings-granulated-sugar", "qty": 0.032 },
+        { "stockId": "bakings-eggs", "qty": 0.025 },
+        { "stockId": "bakings-kunci-biru", "qty": 0.01 }
+      ]
+    },
+    {
+      "id": "menu-tiramisu-slice",
+      "name": "Espresso Tiramisu Slice",
+      "category": "Cakes",
+      "price": 44000,
+      "ingredient": "Mascarpone, Ladyfingers, Timeless Espresso & Cocoa",
+      "portions": 9,
+      "buffer": 2,
+      "onlineQuota": 5,
+      "recipe": [
+        { "stockId": "dairy-mascarpone", "qty": 0.06 },
+        { "stockId": "dairy-whipping-cream", "qty": 0.04 },
+        { "stockId": "bakings-ladyfingers", "qty": 0.035 },
+        { "stockId": "coffee-timeless", "qty": 0.02 },
+        { "stockId": "bakings-eggs", "qty": 0.015 },
+        { "stockId": "bakings-granulated-sugar", "qty": 0.02 },
+        { "stockId": "bakings-vanilla-extract", "qty": 0.002 },
+        { "stockId": "bev-cocoa-powder", "qty": 0.006 }
+      ]
+    },
+    {
+      "id": "menu-es-kopi-susu",
+      "name": "Es Kopi Susu andbrew",
+      "category": "Lattes",
+      "price": 28000,
+      "ingredient": "Rich Milk, Timeless, SKM & Palm Sugar",
+      "portions": 24,
+      "buffer": 5,
+      "onlineQuota": 12,
+      "recipe": [
+        { "stockId": "dairy-rich-milk", "qty": 0.14 },
+        { "stockId": "coffee-timeless", "qty": 0.02 },
+        { "stockId": "bev-palm-sugar", "qty": 0.025 },
+        { "stockId": "dairy-condensed-milk", "qty": 0.015 },
+        { "stockId": "bev-ice-cubes", "qty": 0.15 }
+      ]
+    },
+    {
+      "id": "menu-oat-latte",
+      "name": "Oat Latte",
+      "category": "Lattes",
+      "price": 34000,
+      "ingredient": "Oat Milk 1L, Watermelon Candy & Ice",
+      "portions": 11,
+      "buffer": 4,
+      "onlineQuota": 7,
+      "recipe": [
+        { "stockId": "dairy-oat-milk", "qty": 0.18 },
+        { "stockId": "coffee-watermelon-candy", "qty": 0.02 },
+        { "stockId": "bev-ice-cubes", "qty": 0.15 }
+      ]
+    },
+    {
+      "id": "menu-vanilla-bean-latte",
+      "name": "Vanilla Bean Latte",
+      "category": "Lattes",
+      "price": 32000,
+      "ingredient": "Rich Milk 1L, Timeless & Vanilla Syrup",
+      "portions": 16,
+      "buffer": 4,
+      "onlineQuota": 8,
+      "recipe": [
+        { "stockId": "dairy-rich-milk", "qty": 0.16 },
+        { "stockId": "coffee-timeless", "qty": 0.02 },
+        { "stockId": "bev-vanilla-syrup", "qty": 0.025 },
+        { "stockId": "bev-ice-cubes", "qty": 0.15 }
+      ]
+    },
+    {
+      "id": "menu-caramel-frappe",
+      "name": "Salted Caramel Ice Blend",
+      "category": "Ice Blends",
+      "price": 36000,
+      "ingredient": "Rich Milk, Timeless, Caramel Sauce, Frappe Base & Sea Salt",
+      "portions": 14,
+      "buffer": 3,
+      "onlineQuota": 8,
+      "recipe": [
+        { "stockId": "dairy-rich-milk", "qty": 0.12 },
+        { "stockId": "coffee-timeless", "qty": 0.02 },
+        { "stockId": "bev-caramel-sauce", "qty": 0.03 },
+        { "stockId": "bev-frappe-base", "qty": 0.025 },
+        { "stockId": "bakings-sea-salt", "qty": 0.001 },
+        { "stockId": "bev-ice-cubes", "qty": 0.2 }
+      ]
+    },
+    {
+      "id": "menu-mocha-crunch-blend",
+      "name": "Dark Mocha Crunch Blend",
+      "category": "Ice Blends",
+      "price": 38000,
+      "ingredient": "Oat Milk, Timeless, Dark Choc Sauce & Frappe Base",
+      "portions": 13,
+      "buffer": 3,
+      "onlineQuota": 7,
+      "recipe": [
+        { "stockId": "dairy-oat-milk", "qty": 0.12 },
+        { "stockId": "coffee-timeless", "qty": 0.02 },
+        { "stockId": "bev-mocha-sauce", "qty": 0.03 },
+        { "stockId": "bev-frappe-base", "qty": 0.025 },
+        { "stockId": "bev-ice-cubes", "qty": 0.2 }
+      ]
+    },
+    {
+      "id": "menu-dirty-matcha",
+      "name": "Dirty Matcha Oat Latte",
+      "category": "Matcha",
+      "price": 39000,
+      "ingredient": "Oat Milk 1L, Ceremonial Matcha & Timeless",
+      "portions": 15,
+      "buffer": 4,
+      "onlineQuota": 8,
+      "recipe": [
+        { "stockId": "matcha-ceremonial", "qty": 0.004 },
+        { "stockId": "dairy-oat-milk", "qty": 0.18 },
+        { "stockId": "coffee-timeless", "qty": 0.015 },
+        { "stockId": "bev-ice-cubes", "qty": 0.15 }
+      ]
+    },
+    {
+      "id": "menu-iced-matcha-cloud",
+      "name": "Iced Matcha Cloud",
+      "category": "Matcha",
+      "price": 35000,
+      "ingredient": "Rich Milk, Whipping Cream Foam, Matcha & Simple Syrup",
+      "portions": 10,
+      "buffer": 3,
+      "onlineQuota": 6,
+      "recipe": [
+        { "stockId": "matcha-ceremonial", "qty": 0.004 },
+        { "stockId": "dairy-rich-milk", "qty": 0.14 },
+        { "stockId": "dairy-whipping-cream", "qty": 0.035 },
+        { "stockId": "bev-simple-syrup", "qty": 0.02 },
+        { "stockId": "bev-ice-cubes", "qty": 0.15 }
+      ]
+    },
+    {
+      "id": "menu-peach-earl-grey",
+      "name": "Peach Earl Grey Tea",
+      "category": "Teas",
+      "price": 25000,
+      "ingredient": "Earl Grey Leaf, Peach Puree & Simple Syrup",
+      "portions": 22,
+      "buffer": 5,
+      "onlineQuota": 12,
+      "recipe": [
+        { "stockId": "tea-earl-grey", "qty": 0.004 },
+        { "stockId": "tea-peach-puree", "qty": 0.03 },
+        { "stockId": "bev-simple-syrup", "qty": 0.015 },
+        { "stockId": "bev-ice-cubes", "qty": 0.18 }
+      ]
+    },
+    {
+      "id": "menu-yuzu-chamomile",
+      "name": "Yuzu Honey Chamomile",
+      "category": "Teas",
+      "price": 27000,
+      "ingredient": "Chamomile Blossoms, Yuzu Honey Puree & Simple Syrup",
+      "portions": 19,
+      "buffer": 4,
+      "onlineQuota": 10,
+      "recipe": [
+        { "stockId": "tea-chamomile", "qty": 0.004 },
+        { "stockId": "tea-yuzu-puree", "qty": 0.03 },
+        { "stockId": "bev-simple-syrup", "qty": 0.015 },
+        { "stockId": "bev-ice-cubes", "qty": 0.18 }
+      ]
+    }
+  ],
+  "kasbon": [
+    {
+      "id": "kb-1",
+      "name": "Pak Budi",
+      "due": "Jatuh tempo besok",
+      "amount": 15000
+    },
+    {
+      "id": "kb-2",
+      "name": "Bu Rina",
+      "due": "Jatuh tempo Jumat",
+      "amount": 42000
+    }
+  ],
+  "cashAvailable": 4850000,
+  "requests": [],
+  "role": "owner",
+  "onlineEnabled": true,
+  "trustProgress": 7,
+  "auditLog": [
+    {
+      "id": "init-1",
+      "text": "AdaKok synced andbrew coffee with GoBiz & WhatsApp Cloud API",
+      "time": "07:30"
+    }
+  ]
+}

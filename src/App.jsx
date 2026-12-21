@@ -7,6 +7,7 @@ import AccountPage from './components/AccountPage';
 import SettingsPage from './components/SettingsPage';
 import AddItemModal from './components/AddItemModal';
 import MenuEditModal from './components/MenuEditModal';
+import seedData from './data/andbrewSeed.json';
 import {
   HOURLY_PULSE,
   INITIAL_AUDIT_LOG,
@@ -21,7 +22,7 @@ import {
   getStockLevel,
 } from './data/inventory';
 
-const STORAGE_KEY = 'adakok_db_v1';
+const STORAGE_KEY = 'adakok_db_v2';
 
 function deepClone(data) {
   return JSON.parse(JSON.stringify(data));
@@ -40,11 +41,11 @@ export default function App() {
   const [saved] = useState(() => loadSavedDb());
   const [activeTab, setActiveTab] = useState('stocks');
   const [theme, setTheme] = useState(() => saved?.theme ?? 'system');
-  const [brand, setBrand] = useState(() => saved?.brand ?? deepClone(INITIAL_BRAND));
-  const [categories, setCategories] = useState(() => saved?.categories ?? deepClone(INITIAL_INVENTORY));
-  const [menus, setMenus] = useState(() => saved?.menus ?? deepClone(INITIAL_MENUS));
-  const [kasbon, setKasbon] = useState(() => saved?.kasbon ?? deepClone(INITIAL_KASBON));
-  const [cashAvailable, setCashAvailable] = useState(() => saved?.cashAvailable ?? OUTLET_META.cashAvailable);
+  const [brand, setBrand] = useState(() => saved?.brand ?? deepClone(seedData.brand ?? INITIAL_BRAND));
+  const [categories, setCategories] = useState(() => saved?.categories ?? deepClone(seedData.categories ?? INITIAL_INVENTORY));
+  const [menus, setMenus] = useState(() => saved?.menus ?? deepClone(seedData.menus ?? INITIAL_MENUS));
+  const [kasbon, setKasbon] = useState(() => saved?.kasbon ?? deepClone(seedData.kasbon ?? INITIAL_KASBON));
+  const [cashAvailable, setCashAvailable] = useState(() => saved?.cashAvailable ?? seedData.cashAvailable ?? OUTLET_META.cashAvailable);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedMenuId, setSelectedMenuId] = useState(null);
   const [addMode, setAddMode] = useState(null);
@@ -370,17 +371,17 @@ export default function App() {
 
   function handleResetDemo() {
     localStorage.removeItem(STORAGE_KEY);
-    setBrand(deepClone(INITIAL_BRAND));
-    setCategories(deepClone(INITIAL_INVENTORY));
-    setMenus(deepClone(INITIAL_MENUS));
-    setKasbon(deepClone(INITIAL_KASBON));
-    setCashAvailable(OUTLET_META.cashAvailable);
-    setRequests([]);
-    setTrustProgress(OUTLET_META.trustProgress);
-    setOnlineEnabled(true);
-    setAuditLog(deepClone(INITIAL_AUDIT_LOG));
-    setRole('owner');
-    showToast('Demo data reset to defaults');
+    setBrand(deepClone(seedData.brand ?? INITIAL_BRAND));
+    setCategories(deepClone(seedData.categories ?? INITIAL_INVENTORY));
+    setMenus(deepClone(seedData.menus ?? INITIAL_MENUS));
+    setKasbon(deepClone(seedData.kasbon ?? INITIAL_KASBON));
+    setCashAvailable(seedData.cashAvailable ?? OUTLET_META.cashAvailable);
+    setRequests(deepClone(seedData.requests ?? []));
+    setTrustProgress(seedData.trustProgress ?? OUTLET_META.trustProgress);
+    setOnlineEnabled(seedData.onlineEnabled ?? true);
+    setAuditLog(deepClone(seedData.auditLog ?? INITIAL_AUDIT_LOG));
+    setRole(seedData.role ?? 'owner');
+    showToast('Demo data reset to andbrew defaults');
   }
 
   function handleExportJson() {
@@ -423,7 +424,13 @@ export default function App() {
     if (typeof jsonData.onlineEnabled === 'boolean') setOnlineEnabled(jsonData.onlineEnabled);
     if (typeof jsonData.trustProgress === 'number') setTrustProgress(jsonData.trustProgress);
     if (Array.isArray(jsonData.auditLog)) setAuditLog(jsonData.auditLog);
-    showToast('Imported JSON database');
+    const stockCount = Array.isArray(jsonData.categories)
+      ? jsonData.categories.reduce((sum, c) => sum + (c.items?.length || 0), 0)
+      : allItems.length;
+    const menuCount = Array.isArray(jsonData.menus) ? jsonData.menus.length : menus.length;
+    addLog(`Imported JSON: ${stockCount} stocks & ${menuCount} menus`);
+    setActiveTab('stocks');
+    showToast(`Imported ${stockCount} stocks & ${menuCount} menus`);
   }
 
   function handleHeaderAdd() {
