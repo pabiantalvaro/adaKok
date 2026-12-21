@@ -1,5 +1,18 @@
+export const INITIAL_BRAND = {
+  brandName: 'andbrew coffee',
+  outletName: 'Flagship · Dramaga',
+  tagline: 'Small-batch coffee, matcha & basque bakes.',
+  city: 'Bogor, Jawa Barat',
+  whatsapp: '+62 812-3456-7890',
+  gobizId: 'GBZ-AND-014',
+  hours: '08:00 – 22:00 WIB',
+  quietHours: '22:00 – 06:00 WIB',
+  initials: 'ab',
+  businessType: 'Kafe & Bakery',
+};
+
 export const OUTLET_META = {
-  name: 'AdaKok Kitchen',
+  name: 'andbrew coffee',
   cashAvailable: 4850000,
   dueSoon: 1200000,
   todayRevenue: 2340000,
@@ -8,6 +21,173 @@ export const OUTLET_META = {
   trustProgress: 7,
   poLimit: 1500000,
 };
+
+export const MENU_CATEGORIES = [
+  'Cookies',
+  'Cakes',
+  'Lattes',
+  'Ice Blends',
+  'Matcha',
+  'Teas',
+];
+
+export const INITIAL_MENUS = [
+  // Cookies
+  {
+    id: 'menu-sea-salt-choc-cookie',
+    name: 'Sea Salt Choc Chip Cookie',
+    category: 'Cookies',
+    price: 24000,
+    ingredient: 'Tepung Segitiga Biru, Eggs & Dark Couverture',
+    portions: 18,
+    buffer: 4,
+    onlineQuota: 10,
+  },
+  {
+    id: 'menu-brown-butter-walnut',
+    name: 'Brown Butter Walnut Cookie',
+    category: 'Cookies',
+    price: 26000,
+    ingredient: 'Tepung Cakra Kembar, Eggs & Roasted Walnut',
+    portions: 12,
+    buffer: 3,
+    onlineQuota: 6,
+  },
+  // Cakes (Basque Burnt Cheesecakes & similar)
+  {
+    id: 'menu-classic-basque',
+    name: 'Classic Basque Burnt Cheesecake',
+    category: 'Cakes',
+    price: 42000,
+    ingredient: 'Cream Cheese, Eggs & Tepung Kunci Biru',
+    portions: 10,
+    buffer: 3,
+    onlineQuota: 5,
+  },
+  {
+    id: 'menu-matcha-basque',
+    name: 'Matcha Basque Cheesecake',
+    category: 'Cakes',
+    price: 46000,
+    ingredient: 'Ceremonial Matcha, Cream Cheese & Eggs',
+    portions: 7,
+    buffer: 2,
+    onlineQuota: 4,
+  },
+  {
+    id: 'menu-tiramisu-slice',
+    name: 'Espresso Tiramisu Slice',
+    category: 'Cakes',
+    price: 44000,
+    ingredient: 'Timeless Espresso, Mascarpone & Eggs',
+    portions: 9,
+    buffer: 2,
+    onlineQuota: 5,
+  },
+  // Lattes
+  {
+    id: 'menu-es-kopi-susu',
+    name: 'Es Kopi Susu andbrew',
+    category: 'Lattes',
+    price: 28000,
+    ingredient: 'Rich Milk 1L & Timeless',
+    portions: 24,
+    buffer: 5,
+    onlineQuota: 12,
+  },
+  {
+    id: 'menu-oat-latte',
+    name: 'Oat Latte',
+    category: 'Lattes',
+    price: 34000,
+    ingredient: 'Oat Milk 1L & Watermelon Candy',
+    portions: 11,
+    buffer: 4,
+    onlineQuota: 7,
+  },
+  {
+    id: 'menu-vanilla-bean-latte',
+    name: 'Vanilla Bean Latte',
+    category: 'Lattes',
+    price: 32000,
+    ingredient: 'Rich Milk 1L, Timeless & Vanilla Syrup',
+    portions: 16,
+    buffer: 4,
+    onlineQuota: 8,
+  },
+  // Ice Blends
+  {
+    id: 'menu-caramel-frappe',
+    name: 'Salted Caramel Ice Blend',
+    category: 'Ice Blends',
+    price: 36000,
+    ingredient: 'Rich Milk 1L, Timeless & Caramel Sauce',
+    portions: 14,
+    buffer: 3,
+    onlineQuota: 8,
+  },
+  {
+    id: 'menu-mocha-crunch-blend',
+    name: 'Dark Mocha Crunch Blend',
+    category: 'Ice Blends',
+    price: 38000,
+    ingredient: 'Oat Milk 1L, Timeless & Cocoa Powder',
+    portions: 13,
+    buffer: 3,
+    onlineQuota: 7,
+  },
+  // Matcha
+  {
+    id: 'menu-dirty-matcha',
+    name: 'Dirty Matcha Oat Latte',
+    category: 'Matcha',
+    price: 39000,
+    ingredient: 'Oat Milk 1L, Ceremonial Matcha & Timeless',
+    portions: 15,
+    buffer: 4,
+    onlineQuota: 8,
+  },
+  {
+    id: 'menu-iced-matcha-cloud',
+    name: 'Iced Matcha Cloud',
+    category: 'Matcha',
+    price: 35000,
+    ingredient: 'Rich Milk 1L & Ceremonial Matcha',
+    portions: 10,
+    buffer: 3,
+    onlineQuota: 6,
+  },
+  // Teas
+  {
+    id: 'menu-peach-earl-grey',
+    name: 'Peach Earl Grey Tea',
+    category: 'Teas',
+    price: 25000,
+    ingredient: 'Earl Grey Loose Leaf & Peach Puree',
+    portions: 22,
+    buffer: 5,
+    onlineQuota: 12,
+  },
+  {
+    id: 'menu-yuzu-chamomile',
+    name: 'Yuzu Honey Chamomile',
+    category: 'Teas',
+    price: 27000,
+    ingredient: 'Chamomile Tea & Yuzu Marmalade',
+    portions: 19,
+    buffer: 4,
+    onlineQuota: 10,
+  },
+];
+
+export const INITIAL_KASBON = [
+  { id: 'kb-1', name: 'Pak Budi', due: 'Jatuh tempo besok', amount: 15000 },
+  { id: 'kb-2', name: 'Bu Rina', due: 'Jatuh tempo Jumat', amount: 42000 },
+];
+
+export const INITIAL_AUDIT_LOG = [
+  { id: 'init-1', text: 'AdaKok synced andbrew coffee with GoBiz & WhatsApp Cloud API', time: '07:30' },
+];
 
 export const INITIAL_INVENTORY = [
   {

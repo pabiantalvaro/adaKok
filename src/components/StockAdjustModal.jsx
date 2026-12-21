@@ -13,12 +13,12 @@ export default function StockAdjustModal({ item, onClose, onAdjust, onRequestRes
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[28px] w-full max-w-[400px] p-6 shadow-xl border border-[#EFECEC]"
+        className="bg-white dark:bg-[#241C17] rounded-[28px] w-full max-w-[400px] p-6 shadow-xl border border-[#EFECEC] dark:border-[#3E3129]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-[72px] h-[88px] rounded-[16px] bg-[#F5F5F5] p-1 shrink-0">
+            <div className="w-[72px] h-[88px] rounded-[16px] bg-[#F5F5F5] dark:bg-[#31251F] p-1 shrink-0">
               <ProductArtwork type={item.artwork} />
             </div>
             <div>
@@ -28,19 +28,19 @@ export default function StockAdjustModal({ item, onClose, onAdjust, onRequestRes
                     ? 'bg-[#F96666] text-white'
                     : level === 'warning'
                     ? 'bg-[#F8C465] text-[#532F0E]'
-                    : 'bg-[#F5F5F5] text-[#532F0E]'
+                    : 'bg-[#F5F5F5] dark:bg-[#31251F] text-[#532F0E] dark:text-[#FBF1E8]'
                 }`}
               >
                 {level === 'critical' ? 'Low stock' : level === 'warning' ? 'Running low' : 'In stock'}
               </span>
-              <h3 className="text-[26px] font-bold text-[#532F0E] leading-tight">{displayName}</h3>
-              <p className="text-[18px] text-[#532F0E]/75">{item.brand}</p>
+              <h3 className="text-[26px] font-bold text-[#532F0E] dark:text-[#FBF1E8] leading-tight">{displayName}</h3>
+              <p className="text-[18px] text-[#532F0E]/75 dark:text-[#F2DEC9]/70">{item.brand}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F5F5F5] text-[#532F0E] flex items-center justify-center cursor-pointer hover:bg-[#EAEAEA]"
+            className="w-8 h-8 rounded-full bg-[#F5F5F5] dark:bg-[#31251F] text-[#532F0E] dark:text-[#FBF1E8] flex items-center justify-center cursor-pointer hover:bg-[#EAEAEA] dark:hover:bg-[#3E3129]"
             aria-label="Close"
           >
             ✕
@@ -48,24 +48,24 @@ export default function StockAdjustModal({ item, onClose, onAdjust, onRequestRes
         </div>
 
         {/* Quantity Controls */}
-        <div className="mt-6 flex items-center justify-between bg-[#F5F5F5] rounded-[20px] px-4 py-3">
+        <div className="mt-6 flex items-center justify-between bg-[#F5F5F5] dark:bg-[#31251F] rounded-[20px] px-4 py-3">
           <button
             type="button"
             onClick={() => onAdjust(item.id, -0.5)}
-            className="w-11 h-11 rounded-full bg-white text-[#532F0E] text-[24px] font-bold shadow-sm cursor-pointer hover:bg-[#F9AD66]/30"
+            className="w-11 h-11 rounded-full bg-white dark:bg-[#241C17] text-[#532F0E] dark:text-[#FBF1E8] text-[24px] font-bold shadow-sm cursor-pointer hover:bg-[#F9AD66]/30"
           >
             −
           </button>
           <div className="text-center">
-            <div className="text-[30px] font-bold text-[#532F0E] leading-none">
+            <div className="text-[30px] font-bold text-[#532F0E] dark:text-[#FBF1E8] leading-none">
               ~{formatQty(item.quantity)}
             </div>
-            <div className="text-[14px] text-[#532F0E]/65 mt-0.5">{item.unit} left</div>
+            <div className="text-[14px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5">{item.unit} left</div>
           </div>
           <button
             type="button"
             onClick={() => onAdjust(item.id, 0.5)}
-            className="w-11 h-11 rounded-full bg-white text-[#532F0E] text-[24px] font-bold shadow-sm cursor-pointer hover:bg-[#F9AD66]/30"
+            className="w-11 h-11 rounded-full bg-white dark:bg-[#241C17] text-[#532F0E] dark:text-[#FBF1E8] text-[24px] font-bold shadow-sm cursor-pointer hover:bg-[#F9AD66]/30"
           >
             +
           </button>
@@ -86,7 +86,7 @@ export default function StockAdjustModal({ item, onClose, onAdjust, onRequestRes
           <button
             type="button"
             onClick={onClose}
-            className="h-[48px] px-5 rounded-[120px] bg-[#F9AD66]/35 text-[#532F0E] text-[18px] font-normal cursor-pointer hover:bg-[#F9AD66]/55 transition-colors"
+            className="h-[48px] px-5 rounded-[120px] bg-[#F9AD66]/35 text-[#532F0E] dark:text-[#FBF1E8] text-[18px] font-normal cursor-pointer hover:bg-[#F9AD66]/55 transition-colors"
           >
             Done
           </button>

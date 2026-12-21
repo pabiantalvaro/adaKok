@@ -1,30 +1,59 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const TABS = [
   { id: 'stocks', label: 'stocks' },
-  { id: 'quota', label: 'quota' },
+  { id: 'menus', label: 'menus' },
   { id: 'request', label: 'request' },
   { id: 'sheets', label: 'sheets' },
 ];
 
-export default function Header({ activeTab, onTabChange, requestCount, onProfileClick }) {
+export default function Header({
+  activeTab,
+  onTabChange,
+  requestCount,
+  onAddClick,
+  isOwner,
+  brandName,
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    }
+    if (menuOpen) {
+      document.addEventListener('mousedown', handleOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [menuOpen]);
+
+  const showPencil = activeTab === 'stocks' || activeTab === 'menus';
+
   return (
-    <header className="w-full h-[96px] px-9 py-3 flex items-center justify-between gap-4 shrink-0">
-      {/* Left: Brand Wordmark */}
-      <div className="flex-1 flex items-center">
+    <header className="w-full h-[96px] px-6 sm:px-9 py-3 flex items-center justify-between gap-4 shrink-0">
+      {/* Left: Platform Wordmark */}
+      <div className="flex-1 flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={() => onTabChange('stocks')}
-          className="adakok-wordmark text-[48px] font-bold leading-none tracking-[-0.01em] cursor-pointer select-none"
+          className="adakok-wordmark text-[42px] sm:text-[48px] font-bold leading-none tracking-[-0.01em] cursor-pointer select-none shrink-0"
         >
           AdaKok
         </button>
+        {brandName && (
+          <span className="hidden md:inline-block text-[13px] font-bold px-3 py-1 rounded-full bg-[#F9AD66]/20 dark:bg-[#F9AD66]/15 text-[#532F0E]/80 dark:text-[#F9AD66] truncate">
+            {brandName}
+          </span>
+        )}
       </div>
 
       {/* Center: Pill Segmented NavBar */}
       <nav
         aria-label="Primary navigation"
-        className="flex items-center rounded-[120px] bg-[#F9AD66]/50 border border-[#D2CCCC] p-0 shrink-0"
+        className="flex items-center rounded-[120px] bg-[#F9AD66]/50 dark:bg-[#2A211C] border border-[#D2CCCC] dark:border-[#3E3129] p-0 shrink-0"
       >
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -33,10 +62,10 @@ export default function Header({ activeTab, onTabChange, requestCount, onProfile
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              className={`relative h-[48px] px-6 py-3 rounded-[120px] flex items-center justify-center text-[24px] leading-none transition-all duration-200 cursor-pointer ${
+              className={`relative h-[48px] px-4 sm:px-6 py-3 rounded-[120px] flex items-center justify-center text-[18px] sm:text-[22px] leading-none transition-all duration-200 cursor-pointer ${
                 isActive
                   ? 'bg-[#F96666] text-white font-bold'
-                  : 'text-[#532F0E] font-light opacity-85 hover:opacity-100'
+                  : 'text-[#532F0E] dark:text-[#F2DEC9] font-light opacity-85 hover:opacity-100'
               }`}
             >
               {tab.label}
@@ -50,30 +79,92 @@ export default function Header({ activeTab, onTabChange, requestCount, onProfile
         })}
       </nav>
 
-      {/* Right: Profile Avatar Button */}
-      <div className="flex-1 flex items-center justify-end">
-        <button
-          type="button"
-          onClick={onProfileClick}
-          aria-label="Profile"
-          className="profile-btn-bg w-[44px] h-[44px] rounded-[120px] border border-[#F9AD66]/50 flex items-center justify-center cursor-pointer transition-transform active:scale-95 hover:border-[#F96666]/60"
-        >
-          <svg
-            width="16"
-            height="20"
-            viewBox="0 0 16 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      {/* Right: Pencil (Add) + Profile Avatar Pop-up */}
+      <div className="flex-1 flex items-center justify-end gap-2.5">
+        {showPencil && (
+          <button
+            type="button"
+            onClick={onAddClick}
+            title={
+              isOwner
+                ? activeTab === 'stocks'
+                  ? 'Add stock item'
+                  : 'Add menu item'
+                : 'Admin only (Pemilik)'
+            }
+            aria-label={activeTab === 'stocks' ? 'Add stock item' : 'Add menu item'}
+            className={`w-[44px] h-[44px] rounded-[120px] border flex items-center justify-center transition-all active:scale-95 ${
+              isOwner
+                ? 'bg-[#F5F5F5] dark:bg-[#2A211C] border-[#D2CCCC] dark:border-[#3E3129] text-[#532F0E] dark:text-[#FBF1E8] hover:border-[#F96666] cursor-pointer'
+                : 'bg-[#F5F5F5]/60 dark:bg-[#221A16] border-[#E5DFDF] dark:border-[#332721] text-[#532F0E]/35 dark:text-[#FBF1E8]/30 cursor-not-allowed'
+            }`}
           >
-            <path
-              d="M15 19V17C15 15.9391 14.5786 14.9217 13.8284 14.1716C13.0783 13.4214 12.0609 13 11 13H5C3.93913 13 2.92172 13.4214 2.17157 14.1716C1.42143 14.9217 1 15.9391 1 17V19M12 5C12 7.20914 10.2091 9 8 9C5.79086 9 4 7.20914 4 5C4 2.79086 5.79086 1 8 1C10.2091 1 12 2.79086 12 5Z"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              stroke="black"
-            />
-          </svg>
-        </button>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+        )}
+
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Profile menu"
+            aria-expanded={menuOpen}
+            className="profile-btn-bg w-[44px] h-[44px] rounded-[120px] border border-[#F9AD66]/50 dark:border-[#F9AD66]/40 flex items-center justify-center cursor-pointer transition-transform active:scale-95 hover:border-[#F96666]/70"
+          >
+            <svg
+              width="16"
+              height="20"
+              viewBox="0 0 16 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="text-black dark:text-[#FBF1E8]"
+            >
+              <path
+                d="M15 19V17C15 15.9391 14.5786 14.9217 13.8284 14.1716C13.0783 13.4214 12.0609 13 11 13H5C3.93913 13 2.92172 13.4214 2.17157 14.1716C1.42143 14.9217 1 15.9391 1 17V19M12 5C12 7.20914 10.2091 9 8 9C5.79086 9 4 7.20914 4 5C4 2.79086 5.79086 1 8 1C10.2091 1 12 2.79086 12 5Z"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                stroke="currentColor"
+              />
+            </svg>
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2.5 w-[168px] rounded-[20px] bg-white dark:bg-[#241C17] border border-[#EAE6E6] dark:border-[#3E3129] shadow-xl p-1.5 z-50">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onTabChange('account');
+                }}
+                className={`w-full text-left px-4 py-2.5 rounded-[14px] text-[16px] font-bold cursor-pointer transition-colors ${
+                  activeTab === 'account'
+                    ? 'bg-[#F96666] text-white'
+                    : 'text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F5F5F5] dark:hover:bg-[#332721]'
+                }`}
+              >
+                Account
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onTabChange('settings');
+                }}
+                className={`w-full text-left px-4 py-2.5 rounded-[14px] text-[16px] font-bold cursor-pointer transition-colors mt-0.5 ${
+                  activeTab === 'settings'
+                    ? 'bg-[#F96666] text-white'
+                    : 'text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F5F5F5] dark:hover:bg-[#332721]'
+                }`}
+              >
+                Settings
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

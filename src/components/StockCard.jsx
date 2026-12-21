@@ -16,10 +16,10 @@ const CARD_STYLES = {
     badgeText: 'text-white',
   },
   normal: {
-    bg: 'bg-[#F5F5F5]',
-    title: 'text-[#532F0E]',
-    brand: 'text-[#532F0E]/80',
-    badgeText: 'text-[#532F0E]',
+    bg: 'bg-[#F5F5F5] dark:bg-[#261D18]',
+    title: 'text-[#532F0E] dark:text-[#FBF1E8]',
+    brand: 'text-[#532F0E]/80 dark:text-[#F2DEC9]/75',
+    badgeText: 'text-[#532F0E] dark:text-[#FBF1E8]',
   },
 };
 
