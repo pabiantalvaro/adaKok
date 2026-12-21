@@ -21,26 +21,38 @@ import {
   getStockLevel,
 } from './data/inventory';
 
+const STORAGE_KEY = 'adakok_db_v1';
+
 function deepClone(data) {
   return JSON.parse(JSON.stringify(data));
 }
 
+function loadSavedDb() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const [saved] = useState(() => loadSavedDb());
   const [activeTab, setActiveTab] = useState('stocks');
-  const [theme, setTheme] = useState('system');
-  const [brand, setBrand] = useState(() => deepClone(INITIAL_BRAND));
-  const [categories, setCategories] = useState(() => deepClone(INITIAL_INVENTORY));
-  const [menus, setMenus] = useState(() => deepClone(INITIAL_MENUS));
-  const [kasbon, setKasbon] = useState(() => deepClone(INITIAL_KASBON));
-  const [cashAvailable, setCashAvailable] = useState(OUTLET_META.cashAvailable);
+  const [theme, setTheme] = useState(() => saved?.theme ?? 'system');
+  const [brand, setBrand] = useState(() => saved?.brand ?? deepClone(INITIAL_BRAND));
+  const [categories, setCategories] = useState(() => saved?.categories ?? deepClone(INITIAL_INVENTORY));
+  const [menus, setMenus] = useState(() => saved?.menus ?? deepClone(INITIAL_MENUS));
+  const [kasbon, setKasbon] = useState(() => saved?.kasbon ?? deepClone(INITIAL_KASBON));
+  const [cashAvailable, setCashAvailable] = useState(() => saved?.cashAvailable ?? OUTLET_META.cashAvailable);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedMenuId, setSelectedMenuId] = useState(null);
   const [addMode, setAddMode] = useState(null);
-  const [requests, setRequests] = useState([]);
+  const [requests, setRequests] = useState(() => saved?.requests ?? []);
   const [toast, setToast] = useState(null);
-  const [role, setRole] = useState('owner');
-  const [onlineEnabled, setOnlineEnabled] = useState(true);
-  const [trustProgress, setTrustProgress] = useState(OUTLET_META.trustProgress);
+  const [role, setRole] = useState(() => saved?.role ?? 'owner');
+  const [onlineEnabled, setOnlineEnabled] = useState(() => saved?.onlineEnabled ?? true);
+  const [trustProgress, setTrustProgress] = useState(() => saved?.trustProgress ?? OUTLET_META.trustProgress);
 
   // Stocks search / filter / sort
   const [stockSearch, setStockSearch] = useState('');
@@ -52,9 +64,43 @@ export default function App() {
   const [sheetSearch, setSheetSearch] = useState('');
   const [sheetSort, setSheetSort] = useState('default');
 
-  const [auditLog, setAuditLog] = useState(() => deepClone(INITIAL_AUDIT_LOG));
+  const [auditLog, setAuditLog] = useState(() => saved?.auditLog ?? deepClone(INITIAL_AUDIT_LOG));
 
   const isOwner = role === 'owner';
+
+  // Auto-save entire state as JSON in localStorage
+  useEffect(() => {
+    try {
+      const payload = {
+        theme,
+        brand,
+        categories,
+        menus,
+        kasbon,
+        cashAvailable,
+        requests,
+        role,
+        onlineEnabled,
+        trustProgress,
+        auditLog,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore quota errors (e.g. very large uploaded base64 images)
+    }
+  }, [
+    theme,
+    brand,
+    categories,
+    menus,
+    kasbon,
+    cashAvailable,
+    requests,
+    role,
+    onlineEnabled,
+    trustProgress,
+    auditLog,
+  ]);
 
   // Apply light/dark/system theme class to <html>
   useEffect(() => {
@@ -323,6 +369,7 @@ export default function App() {
   }
 
   function handleResetDemo() {
+    localStorage.removeItem(STORAGE_KEY);
     setBrand(deepClone(INITIAL_BRAND));
     setCategories(deepClone(INITIAL_INVENTORY));
     setMenus(deepClone(INITIAL_MENUS));
@@ -334,6 +381,49 @@ export default function App() {
     setAuditLog(deepClone(INITIAL_AUDIT_LOG));
     setRole('owner');
     showToast('Demo data reset to defaults');
+  }
+
+  function handleExportJson() {
+    const payload = {
+      theme,
+      brand,
+      categories,
+      menus,
+      kasbon,
+      cashAvailable,
+      requests,
+      role,
+      onlineEnabled,
+      trustProgress,
+      auditLog,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `adakok-${(brand.brandName || 'data').toLowerCase().replace(/\s+/g, '-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported database as JSON');
+  }
+
+  function handleImportJson(jsonData) {
+    if (!jsonData || typeof jsonData !== 'object') {
+      showToast('Invalid JSON file');
+      return;
+    }
+    if (jsonData.theme) setTheme(jsonData.theme);
+    if (jsonData.brand) setBrand(jsonData.brand);
+    if (Array.isArray(jsonData.categories)) setCategories(jsonData.categories);
+    if (Array.isArray(jsonData.menus)) setMenus(jsonData.menus);
+    if (Array.isArray(jsonData.kasbon)) setKasbon(jsonData.kasbon);
+    if (typeof jsonData.cashAvailable === 'number') setCashAvailable(jsonData.cashAvailable);
+    if (Array.isArray(jsonData.requests)) setRequests(jsonData.requests);
+    if (jsonData.role) setRole(jsonData.role);
+    if (typeof jsonData.onlineEnabled === 'boolean') setOnlineEnabled(jsonData.onlineEnabled);
+    if (typeof jsonData.trustProgress === 'number') setTrustProgress(jsonData.trustProgress);
+    if (Array.isArray(jsonData.auditLog)) setAuditLog(jsonData.auditLog);
+    showToast('Imported JSON database');
   }
 
   function handleHeaderAdd() {
@@ -872,6 +962,8 @@ export default function App() {
               kasbon={kasbon}
               onUpdateKasbon={handleUpdateKasbon}
               onResetDemo={handleResetDemo}
+              onExportJson={handleExportJson}
+              onImportJson={handleImportJson}
               brand={brand}
               onShowToast={showToast}
             />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { formatQty, formatRupiah } from '../data/inventory';
 
 export default function SettingsPage({
@@ -19,11 +19,30 @@ export default function SettingsPage({
   kasbon,
   onUpdateKasbon,
   onResetDemo,
+  onExportJson,
+  onImportJson,
   brand,
   onShowToast,
 }) {
   const [dataTab, setDataTab] = useState('stocks');
+  const fileInputRef = useRef(null);
   const isOwner = role === 'owner';
+
+  function handleImportFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        onImportJson?.(parsed);
+      } catch {
+        onShowToast('Could not parse JSON file');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
 
   return (
     <section className="flex flex-col gap-8 max-w-[920px]">
@@ -191,13 +210,36 @@ export default function SettingsPage({
               Reset the sandbox or manually edit stocks, menu portions, cash, and kasbon data.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onResetDemo}
-            className="h-[42px] px-5 rounded-[120px] bg-[#F96666] text-white text-[14px] font-bold cursor-pointer hover:bg-[#f05252] transition-colors shrink-0"
-          >
-            Reset demo data
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#1A1410] border border-[#DFD8D8] dark:border-[#3E3129] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] transition-colors"
+            >
+              Export JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#1A1410] border border-[#DFD8D8] dark:border-[#3E3129] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] transition-colors"
+            >
+              Import JSON
+            </button>
+            <button
+              type="button"
+              onClick={onResetDemo}
+              className="h-[40px] px-4 rounded-[120px] bg-[#F96666] text-white text-[13px] font-bold cursor-pointer hover:bg-[#f05252] transition-colors shrink-0"
+            >
+              Reset demo
+            </button>
+          </div>
         </div>
 
         {/* Manual Cash Override */}
