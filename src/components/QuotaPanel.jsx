@@ -6,13 +6,20 @@ import {
   formatRupiah,
 } from '../data/inventory';
 const DEFAULT_MENU_IMAGES = {
+  'menu-sea-salt-choc-cookie': '/menus/Sea Salt Choco Chip Cookie.png',
+  'menu-brown-butter-walnut': '/menus/Brown Butter Walnut Cookie.png',
+  'menu-classic-basque': '/menus/Basque Burnt Cheesecake.png',
+  'menu-matcha-basque': '/menus/Matcha Basque Cheesecake.png',
+  'menu-tiramisu-slice': '/menus/Espresso Tiramisu Slice.png',
+  'menu-es-kopi-susu': '/menus/andbrew-Milky-Coffee.png',
+  'menu-oat-latte': '/menus/Oat Latte.png',
+  'menu-vanilla-bean-latte': '/menus/Vanilla Bean Latte.png',
+  'menu-caramel-frappe': '/menus/Salted Caramel Ice Blend.png',
+  'menu-mocha-crunch-blend': '/menus/Dark Mocha Crunch Blend.png',
   'menu-dirty-matcha': '/menus/Dirty Matcha Latte.png',
   'menu-iced-matcha-cloud': '/menus/Iced Matcha Cloud.png',
-  'menu-mocha-crunch-blend': '/menus/Dark Mocha Crunch Blend.png',
   'menu-peach-earl-grey': '/menus/Peach Earl Grey Tea.png',
-  'menu-caramel-frappe': '/menus/Salted Caramel Ice Blend.png',
   'menu-yuzu-chamomile': '/menus/Yuzu Honey Chamomile.png',
-  'menu-es-kopi-susu': '/menus/andbrew-Milky-Coffee.png',
 };
 
 function getMenuImage(m) {
