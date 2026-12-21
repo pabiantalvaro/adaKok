@@ -1,0 +1,80 @@
+import React from 'react';
+import ProductArtwork from './ProductArtwork';
+import { formatQty, getStockLevel } from '../data/inventory';
+
+const CARD_STYLES = {
+  critical: {
+    bg: 'bg-[#F96666]',
+    title: 'text-white',
+    brand: 'text-white/85',
+    badgeText: 'text-white',
+  },
+  warning: {
+    bg: 'bg-[#F8C465]',
+    title: 'text-[#532F0E]',
+    brand: 'text-[#532F0E]/85',
+    badgeText: 'text-white',
+  },
+  normal: {
+    bg: 'bg-[#F5F5F5]',
+    title: 'text-[#532F0E]',
+    brand: 'text-[#532F0E]/80',
+    badgeText: 'text-[#532F0E]',
+  },
+};
+
+export default function StockCard({ item, cardWidth = 320, onSelect }) {
+  const level = getStockLevel(item);
+  const styles = CARD_STYLES[level];
+  const isWide = cardWidth >= 380;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(item)}
+      style={{ width: `${cardWidth}px` }}
+      className="group relative h-[204px] shrink-0 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F96666] rounded-[24px]"
+    >
+      {/* Card base rectangle anchored at y=60 (144px tall) */}
+      <div
+        className={`absolute bottom-0 left-0 right-0 h-[144px] rounded-[24px] transition-transform duration-200 group-hover:-translate-y-1 ${styles.bg}`}
+      />
+
+      {/* Overlapping Product Artwork with bottom alpha gradient mask */}
+      <div
+        className={`product-mask-fade absolute top-0 right-2 h-[204px] flex items-end justify-end pointer-events-none transition-transform duration-200 group-hover:-translate-y-2 ${
+          isWide ? 'w-[208px]' : 'w-[172px]'
+        }`}
+      >
+        <ProductArtwork type={item.artwork} />
+      </div>
+
+      {/* Text Content on the left */}
+      <div className="absolute bottom-0 left-0 h-[144px] px-6 py-5 flex flex-col justify-start z-10 pointer-events-none max-w-[60%]">
+        <h3
+          className={`font-bold leading-[1.08] whitespace-pre-line ${
+            isWide ? 'text-[22px]' : 'text-[28px]'
+          } ${styles.title}`}
+        >
+          {item.name}
+        </h3>
+        <p
+          className={`mt-1.5 font-normal leading-tight ${
+            isWide ? 'text-[20px]' : 'text-[22px]'
+          } ${styles.brand}`}
+        >
+          {item.brand}
+        </p>
+      </div>
+
+      {/* Bottom-right stock badge */}
+      <div
+        className={`absolute bottom-0 right-0 h-[48px] min-w-[108px] px-4 rounded-tl-[24px] rounded-br-[24px] bg-[#F9AD66]/20 backdrop-blur-[2px] flex items-center justify-center z-10 pointer-events-none ${styles.badgeText}`}
+      >
+        <span className="text-[20px] font-bold leading-none whitespace-nowrap">
+          ~{formatQty(item.quantity)} left
+        </span>
+      </div>
+    </button>
+  );
+}

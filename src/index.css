@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Averia Serif Libre", Georgia, serif;
+  --color-coral: #F96666;
+  --color-peach: #F9AD66;
+  --color-amber-warn: #F7C363;
+  --color-espresso: #532F0E;
+  --color-surface: #F5F5F5;
+  --color-nav-border: #D2CCCC;
+}
+
+@layer base {
+  body {
+    font-family: "Averia Serif Libre", Georgia, serif;
+    background-color: #ffffff;
+    color: #000000;
+    margin: 0;
+  }
+}
+
+.adakok-wordmark {
+  background: linear-gradient(90deg, #F96666 0%, #F9AD66 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.profile-btn-bg {
+  background: linear-gradient(
+    180deg,
+    rgba(249, 173, 102, 0.2) 0%,
+    rgba(249, 102, 102, 0.2) 100%
+  );
+}
+
+.product-mask-fade {
+  -webkit-mask-image: linear-gradient(180deg, #000000 55%, rgba(0, 0, 0, 0.35) 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000000 55%, rgba(0, 0, 0, 0.35) 82%, transparent 100%);
+}
+
+/* Hide scrollbars cleanly for horizontal card rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
