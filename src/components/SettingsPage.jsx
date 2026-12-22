@@ -18,6 +18,8 @@ export default function SettingsPage({
   onUpdateMenuField,
   auditLog = [],
   onResetDemo,
+  onResetBlank,
+  onOpenReport,
   onExportJson,
   onImportJson,
   brand,
@@ -44,7 +46,7 @@ export default function SettingsPage({
   }
 
   return (
-    <section className="flex flex-col gap-8 max-w-[920px]">
+    <section className="flex flex-col gap-8 w-full">
       <div>
         <h2 className="text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
           Settings
@@ -190,10 +192,10 @@ export default function SettingsPage({
           </div>
           <button
             type="button"
-            onClick={() => onShowToast('Briefing Pagi sent to WhatsApp')}
+            onClick={() => (onOpenReport ? onOpenReport('morning') : onShowToast('Briefing Pagi sent to WhatsApp'))}
             className="h-[40px] px-5 rounded-[120px] bg-[#F9AD66]/35 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] text-[14px] font-bold cursor-pointer hover:bg-[#F9AD66]/55 transition-colors"
           >
-            Send Briefing Pagi
+            Briefing Pagi &amp; Tutup Hari
           </button>
         </div>
       </div>
@@ -231,12 +233,21 @@ export default function SettingsPage({
             >
               Import JSON
             </button>
+            {onResetBlank && (
+              <button
+                type="button"
+                onClick={onResetBlank}
+                className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#1A1410] border border-[#DFD8D8] dark:border-[#3E3129] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] transition-colors shrink-0"
+              >
+                Kosongkan ke 0
+              </button>
+            )}
             <button
               type="button"
               onClick={onResetDemo}
               className="h-[40px] px-4 rounded-[120px] bg-[#F96666] text-white text-[13px] font-bold cursor-pointer hover:bg-[#f05252] transition-colors shrink-0"
             >
-              Reset demo
+              Isi Demo andbrew
             </button>
           </div>
         </div>

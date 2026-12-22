@@ -602,7 +602,7 @@ export function getStockLevel(item) {
 }
 
 export function formatQty(qty) {
-  return Number.isInteger(qty) ? String(qty) : String(Math.round(qty * 100) / 100);
+  return Number.isInteger(qty) ? String(qty) : String(Math.round(qty * 1000) / 1000);
 }
 
 export function formatRupiah(amount) {

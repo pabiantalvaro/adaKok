@@ -3,8 +3,11 @@ import {
   CATEGORY_ACCENTS,
   MENU_CATEGORIES,
   computeMaxPortions,
+  formatQty,
   formatRupiah,
 } from '../data/inventory';
+import { computeMenuMargin } from '../utils/poEngine';
+import { Icon } from './Icon';
 const DEFAULT_MENU_IMAGES = {
   'menu-sea-salt-choc-cookie': '/menus/Sea Salt Choco Chip Cookie.png',
   'menu-brown-butter-walnut': '/menus/Brown Butter Walnut Cookie.png',
@@ -23,13 +26,23 @@ const DEFAULT_MENU_IMAGES = {
 };
 
 function getMenuImage(m) {
-  return m.image || DEFAULT_MENU_IMAGES[m.id] || null;
+  const src = m.image || DEFAULT_MENU_IMAGES[m.id] || null;
+  if (!src) return null;
+  return src.startsWith('data:') ? src : encodeURI(src);
 }
 
 export default function QuotaPanel({
   menus,
   allItems = [],
   brandName,
+  isOwner = true,
+  onlineEnabled = true,
+  lastOrderSummary = null,
+  undoAvailable = false,
+  onUndo,
+  onClearOrderSummary,
+  onGoToTab,
+  onAddMenuClick,
   onBufferChange,
   onSimulateOrder,
   onSelectMenu,
@@ -38,6 +51,9 @@ export default function QuotaPanel({
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('default'); // 'default' | 'name' | 'price-asc' | 'price-desc' | 'portions'
+  const [failedImages, setFailedImages] = useState({});
+  const markImageFailed = (id) =>
+    setFailedImages((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
   const stockMap = useMemo(
     () => new Map(allItems.map((i) => [i.id, i])),
@@ -154,7 +170,7 @@ export default function QuotaPanel({
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
             aria-label="Sort menus"
-            className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666]"
+            className="h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666]"
           >
             <option value="default">Sort: Featured</option>
             <option value="name">Sort: Name (A–Z)</option>
@@ -187,18 +203,119 @@ export default function QuotaPanel({
         </div>
       </div>
 
+      {/* Live BOM Deduction Feedback Strip */}
+      {lastOrderSummary && (
+        <div className="rounded-[20px] bg-white dark:bg-[#201813] border border-[#F96666]/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-elevated">
+          <div className="flex flex-wrap items-center gap-2.5 text-[13px] text-[#532F0E] dark:text-[#FBF1E8]">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F96666] text-white font-bold text-[11px] uppercase tracking-wider">
+              {lastOrderSummary.channelLabel}
+            </span>
+            <span className="font-bold">1× {lastOrderSummary.menuName}</span>
+            {lastOrderSummary.deductions?.length > 0 && (
+              <span className="text-[#532F0E]/75 dark:text-[#F2DEC9]/75 tabular-nums">
+                {lastOrderSummary.deductions
+                  .map((d) => `−${formatQty(d.deducted)} ${d.unit} ${d.name}`)
+                  .join(', ')}
+              </span>
+            )}
+            {lastOrderSummary.autoPaused && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F96666]/15 text-[#F96666] dark:bg-[#F96666]/25 dark:text-[#FF9E9E] font-bold text-[11px]">
+                GoFood Auto-Paused!
+              </span>
+            )}
+            {lastOrderSummary.draftedCount > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F8C465] text-[#532F0E] font-bold text-[11px]">
+                +{lastOrderSummary.draftedCount} Draft PO dibuat
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2 text-[12px] font-bold shrink-0">
+            {undoAvailable && onUndo && (
+              <button
+                type="button"
+                onClick={onUndo}
+                className="px-3 py-1 rounded-full bg-[#F9AD66]/30 text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F9AD66]/50 cursor-pointer inline-flex items-center gap-1"
+              >
+                <Icon name="undo" size={13} />
+                <span>Undo</span>
+              </button>
+            )}
+            {onGoToTab && (
+              <button
+                type="button"
+                onClick={() => onGoToTab('stocks')}
+                className="px-3 py-1 rounded-full bg-[#FAF4EE] dark:bg-[#2B211B] text-[#532F0E] dark:text-[#FBF1E8] hover:border-[#F96666] border border-[#E6DCD3] dark:border-[#3A2E26] cursor-pointer"
+              >
+                Cek stocks →
+              </button>
+            )}
+            {onGoToTab && lastOrderSummary.draftedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => onGoToTab('request')}
+                className="px-3 py-1 rounded-full bg-[#F96666] text-white hover:bg-[#f05252] cursor-pointer"
+              >
+                Review PO →
+              </button>
+            )}
+            {onClearOrderSummary && (
+              <button
+                type="button"
+                onClick={onClearOrderSummary}
+                aria-label="Tutup ringkasan order"
+                className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#2B211B] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 flex items-center justify-center cursor-pointer hover:bg-[#EAEAEA] dark:hover:bg-[#3E3129]"
+              >
+                <Icon name="close" size={13} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Empty State (Account started from 0) */}
+      {menus.length === 0 && (
+        <div className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-8 flex flex-wrap items-center justify-between gap-4 card-elevated">
+          <div>
+            <p className="text-[20px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+              Belum ada menu terdaftar.
+            </p>
+            <p className="text-[14px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1">
+              Tambahkan menu pertama beserta resep BOM untuk mulai memantau kuota GoFood &amp; margin.
+            </p>
+          </div>
+          {isOwner && onAddMenuClick && (
+            <button
+              type="button"
+              onClick={onAddMenuClick}
+              className="h-[44px] px-6 rounded-[120px] bg-[#F96666] text-white text-[14px] font-bold cursor-pointer hover:bg-[#f05252]"
+            >
+              + Tambah Menu Pertama
+            </button>
+          )}
+        </div>
+      )}
+
       {/* VIEW 1: CARDS (Normal Interactive Quota Cards) */}
-      {viewMode === 'cards' && (
+      {menus.length > 0 && viewMode === 'cards' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {visibleMenus.map((m) => {
             const accent = getAccent(m.category);
-            const onlineAvail = Math.max(0, Math.min(m.portions - m.buffer, m.onlineQuota));
+            const onlineAvail = onlineEnabled
+              ? Math.max(0, Math.min(m.portions - m.buffer, m.onlineQuota))
+              : 0;
             const buf = Math.min(m.buffer, m.portions);
             const midPool = Math.max(0, m.portions - onlineAvail - buf);
             const maxScale = Math.max(24, m.portions);
             const maxFromStock = computeMaxPortions(m, allItems);
+            const isAutoPaused = onlineEnabled && m.portions > 0 && onlineAvail === 0;
             const statusLabel =
-              m.portions === 0 ? 'Habis' : onlineAvail === 0 ? 'Online habis' : `${onlineAvail} online`;
+              m.portions === 0
+                ? 'Habis'
+                : !onlineEnabled
+                ? 'GoFood Paused'
+                : isAutoPaused
+                ? 'Auto-Paused · Buffer Dine-in'
+                : `${onlineAvail} online`;
 
             return (
               <div
@@ -208,10 +325,11 @@ export default function QuotaPanel({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    {getMenuImage(m) && (
+                    {getMenuImage(m) && !failedImages[m.id] && (
                       <img
                         src={getMenuImage(m)}
                         alt={m.name}
+                        onError={() => markImageFailed(m.id)}
                         className="w-14 h-14 rounded-[14px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
                       />
                     )}
@@ -231,14 +349,46 @@ export default function QuotaPanel({
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 tabular-nums ${
-                      m.portions === 0 || onlineAvail === 0
+                      m.portions === 0
                         ? 'bg-[#F96666] text-white'
+                        : !onlineEnabled || isAutoPaused
+                        ? 'bg-[#F96666]/15 text-[#F96666] dark:bg-[#F96666]/25 dark:text-[#FF9E9E]'
                         : 'bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8]'
                     }`}
                   >
                     {statusLabel}
                   </span>
                 </div>
+
+                {/* Margin Guard Strip (Owner only) */}
+                {isOwner && m.price > 0 && (() => {
+                  const mg = computeMenuMargin(m, allItems);
+                  return (
+                    <div
+                      className={`text-[11px] px-3 py-1.5 rounded-[12px] flex flex-wrap items-center justify-between gap-2 tabular-nums ${
+                        mg.lowMargin
+                          ? 'bg-[#F96666]/10 text-[#9b1c1c] dark:text-[#FF9E9E]'
+                          : 'bg-[#FAF4EE] dark:bg-[#16110E] text-[#532F0E]/80 dark:text-[#F2DEC9]/80'
+                      }`}
+                    >
+                      <span>
+                        HPP <b>{formatRupiah(mg.hpp)}</b>
+                      </span>
+                      <span>
+                        Dine-in <b>{mg.dineInPct}%</b> · GoFood{' '}
+                        <b className={mg.lowMargin ? 'text-[#F96666]' : 'text-[#1F8A5B] dark:text-emerald-400'}>
+                          {mg.gofoodPct}%
+                        </b>
+                        {mg.lowMargin && (
+                          <span className="inline-flex items-center gap-1 ml-1.5 font-bold">
+                            <Icon name="alert" size={12} />
+                            <span>Margin tipis</span>
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  );
+                })()}
 
                 {/* Recipe Chips */}
                 {m.recipe && m.recipe.length > 0 && (
@@ -334,7 +484,7 @@ export default function QuotaPanel({
       )}
 
       {/* VIEW 2: LIST (Clean Readable Table) */}
-      {viewMode === 'list' && (
+      {menus.length > 0 && viewMode === 'list' && (
         <div className="rounded-[24px] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-x-auto bg-white dark:bg-[#201813] card-elevated">
           <table className="w-full text-left border-collapse min-w-[780px]">
             <thead className="bg-[#FAF4EE] dark:bg-[#2A201A] text-[#532F0E] dark:text-[#FBF1E8]">
@@ -350,8 +500,11 @@ export default function QuotaPanel({
             <tbody className="tabular-nums">
               {visibleMenus.map((m) => {
                 const accent = getAccent(m.category);
-                const onlineAvail = Math.max(0, Math.min(m.portions - m.buffer, m.onlineQuota));
+                const onlineAvail = onlineEnabled
+                  ? Math.max(0, Math.min(m.portions - m.buffer, m.onlineQuota))
+                  : 0;
                 const maxFromStock = computeMaxPortions(m, allItems);
+                const listAutoPaused = onlineEnabled && m.portions > 0 && onlineAvail === 0;
                 return (
                   <tr
                     key={m.id}
@@ -360,10 +513,11 @@ export default function QuotaPanel({
                   >
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
-                        {getMenuImage(m) && (
+                        {getMenuImage(m) && !failedImages[m.id] && (
                           <img
                             src={getMenuImage(m)}
                             alt={m.name}
+                            onError={() => markImageFailed(m.id)}
                             className="w-10 h-10 rounded-[10px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
                           />
                         )}
@@ -402,12 +556,20 @@ export default function QuotaPanel({
                     <td className="py-3.5 px-5">
                       <span
                         className={`inline-block px-2.5 py-1 rounded-full text-[12px] font-bold ${
-                          onlineAvail === 0
+                          m.portions === 0
                             ? 'bg-[#F96666] text-white'
+                            : !onlineEnabled || listAutoPaused
+                            ? 'bg-[#F96666]/15 text-[#F96666] dark:bg-[#F96666]/25 dark:text-[#FF9E9E]'
                             : 'bg-[#F9AD66]/25 text-[#532F0E] dark:text-[#FBF1E8]'
                         }`}
                       >
-                        {onlineAvail === 0 ? 'Habis' : `${onlineAvail} left`}
+                        {m.portions === 0
+                          ? 'Habis'
+                          : !onlineEnabled
+                          ? 'Paused'
+                          : listAutoPaused
+                          ? 'Buffer'
+                          : `${onlineAvail} left`}
                       </span>
                     </td>
                   </tr>
@@ -419,7 +581,7 @@ export default function QuotaPanel({
       )}
 
       {/* VIEW 3: GALLERY (StockCard-style showcase — NO ingredients or portions) */}
-      {viewMode === 'gallery' && (
+      {menus.length > 0 && viewMode === 'gallery' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-5 pt-2">
           {visibleMenus.map((m) => {
             const accent = getAccent(m.category);
@@ -436,11 +598,12 @@ export default function QuotaPanel({
 
                 {/* Overlapping product image with bottom alpha fade */}
                 <div className="product-mask-fade absolute top-0 right-2 h-[204px] w-[164px] flex items-end justify-end pointer-events-none transition-transform duration-200 group-hover:-translate-y-2">
-                  {imgSrc ? (
+                  {imgSrc && !failedImages[m.id] ? (
                     <img
                       src={imgSrc}
                       alt={m.name}
                       draggable={false}
+                      onError={() => markImageFailed(m.id)}
                       className="w-full h-full object-contain object-bottom drop-shadow-md select-none"
                     />
                   ) : (

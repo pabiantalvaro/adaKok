@@ -7,10 +7,16 @@ import AccountPage from './components/AccountPage';
 import SettingsPage from './components/SettingsPage';
 import AddItemModal from './components/AddItemModal';
 import MenuEditModal from './components/MenuEditModal';
+import OnboardingModal from './components/OnboardingModal';
+import WhatsAppCompanion from './components/WhatsAppCompanion';
+import DailyReportModal from './components/DailyReportModal';
+import CommandPalette from './components/CommandPalette';
+import InsightsPage from './components/InsightsPage';
+import SmartIngestModal from './components/SmartIngestModal';
+import { Icon } from './components/Icon';
 import seedData from './data/andbrewSeed.json';
 import {
   HOURLY_PULSE,
-  INITIAL_AUDIT_LOG,
   INITIAL_BRAND,
   INITIAL_INVENTORY,
   INITIAL_KASBON,
@@ -21,39 +27,65 @@ import {
   formatRupiah,
   getStockLevel,
 } from './data/inventory';
+import { useOutletData } from './hooks/useOutletData';
+import {
+  analyzeItemForPo,
+  buildAntiWastePromo,
+  buildCashAwareDrafts,
+  buildSupplierWhatsAppUrl,
+  computeBomOrderOutcome,
+  getExpiringItems,
+} from './utils/poEngine';
 
-const STORAGE_KEY = 'adakok_db_v2';
+export default function App({ account = null }) {
+  const activeOutletId = account ? account.profile?.outletId || account.user.uid : undefined;
+  const {
+    loading,
+    needsOnboarding,
+    theme,
+    brand,
+    categories,
+    menus,
+    kasbon,
+    cashAvailable,
+    dueSoon,
+    requests,
+    purchaseOrders = [],
+    onlineEnabled,
+    trustProgress,
+    poLimit,
+    auditLog,
+    actions,
+  } = useOutletData(activeOutletId);
 
-function deepClone(data) {
-  return JSON.parse(JSON.stringify(data));
-}
-
-function loadSavedDb() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export default function App() {
-  const [saved] = useState(() => loadSavedDb());
   const [activeTab, setActiveTab] = useState('stocks');
-  const [theme, setTheme] = useState(() => saved?.theme ?? 'system');
-  const [brand, setBrand] = useState(() => saved?.brand ?? deepClone(seedData.brand ?? INITIAL_BRAND));
-  const [categories, setCategories] = useState(() => saved?.categories ?? deepClone(seedData.categories ?? INITIAL_INVENTORY));
-  const [menus, setMenus] = useState(() => saved?.menus ?? deepClone(seedData.menus ?? INITIAL_MENUS));
-  const [kasbon, setKasbon] = useState(() => saved?.kasbon ?? deepClone(seedData.kasbon ?? INITIAL_KASBON));
-  const [cashAvailable, setCashAvailable] = useState(() => saved?.cashAvailable ?? seedData.cashAvailable ?? OUTLET_META.cashAvailable);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedMenuId, setSelectedMenuId] = useState(null);
   const [addMode, setAddMode] = useState(null);
-  const [requests, setRequests] = useState(() => saved?.requests ?? []);
   const [toast, setToast] = useState(null);
-  const [role, setRole] = useState(() => saved?.role ?? 'owner');
-  const [onlineEnabled, setOnlineEnabled] = useState(() => saved?.onlineEnabled ?? true);
-  const [trustProgress, setTrustProgress] = useState(() => saved?.trustProgress ?? OUTLET_META.trustProgress);
+  const [localRole, setLocalRole] = useState('owner');
+  const [lastOrderSummary, setLastOrderSummary] = useState(null);
+  const [undoSnapshot, setUndoSnapshot] = useState(null);
+  const [reportModal, setReportModal] = useState({ open: false, tab: 'morning' });
+  const [promoPreview, setPromoPreview] = useState(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [scannerModal, setScannerModal] = useState({ open: false, mode: 'receipt' });
+  const [opnameMode, setOpnameMode] = useState(false);
+  const [opnameCounts, setOpnameCounts] = useState({});
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const role = account?.profile?.role ?? localRole;
+  const setRole = (r) => (account ? run(account.setRole(r)) : setLocalRole(r));
 
   // Stocks search / filter / sort
   const [stockSearch, setStockSearch] = useState('');
@@ -65,43 +97,7 @@ export default function App() {
   const [sheetSearch, setSheetSearch] = useState('');
   const [sheetSort, setSheetSort] = useState('default');
 
-  const [auditLog, setAuditLog] = useState(() => saved?.auditLog ?? deepClone(INITIAL_AUDIT_LOG));
-
   const isOwner = role === 'owner';
-
-  // Auto-save entire state as JSON in localStorage
-  useEffect(() => {
-    try {
-      const payload = {
-        theme,
-        brand,
-        categories,
-        menus,
-        kasbon,
-        cashAvailable,
-        requests,
-        role,
-        onlineEnabled,
-        trustProgress,
-        auditLog,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore quota errors (e.g. very large uploaded base64 images)
-    }
-  }, [
-    theme,
-    brand,
-    categories,
-    menus,
-    kasbon,
-    cashAvailable,
-    requests,
-    role,
-    onlineEnabled,
-    trustProgress,
-    auditLog,
-  ]);
 
   // Apply light/dark/system theme class to <html>
   useEffect(() => {
@@ -215,123 +211,143 @@ export default function App() {
     setTimeout(() => setToast(null), 2400);
   }
 
+  function run(promise, successMsg) {
+    return promise
+      .then(() => successMsg && showToast(successMsg))
+      .catch((err) => showToast(`Gagal menyimpan: ${err.message}`));
+  }
+
   function addLog(text) {
-    const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    setAuditLog((prev) => [{ id: `${Date.now()}-${Math.random()}`, text, time }, ...prev]);
+    run(actions.addLog(text));
   }
 
   function handleBufferChange(menuId, buffer) {
-    setMenus((prev) => prev.map((m) => (m.id === menuId ? { ...m, buffer } : m)));
+    const target = menus.find((m) => m.id === menuId);
+    if (!target) return;
+    run(actions.saveMenu({ ...target, buffer }));
   }
 
   function handleUpdateMenuField(menuId, field, value) {
-    setMenus((prev) => prev.map((m) => (m.id === menuId ? { ...m, [field]: value } : m)));
-  }
-
-  function handleSimulateOrder(menuId, action) {
     const target = menus.find((m) => m.id === menuId);
     if (!target) return;
-    let msg = '';
-    setMenus((prev) =>
-      prev.map((m) => {
-        if (m.id !== menuId) return m;
-        if (action === 'gofood') {
-          msg = `Pesanan GoFood: 1 ${m.name}`;
-          return {
-            ...m,
-            portions: Math.max(0, m.portions - 1),
-            onlineQuota: Math.max(0, m.onlineQuota - 1),
-          };
-        }
-        if (action === 'dinein') {
-          msg = `Penjualan dine-in: 1 ${m.name}`;
-          return { ...m, portions: Math.max(0, m.portions - 1) };
-        }
-        msg = `Sisa kuota ${m.name} dilepas ke online`;
-        return { ...m, onlineQuota: 99 };
-      })
+    run(actions.saveMenu({ ...target, [field]: value }));
+  }
+
+  function captureUndo(label, targetItems, targetMenus) {
+    setUndoSnapshot({
+      label,
+      items: targetItems.map((i) => ({ id: i.id, quantity: i.quantity })),
+      menus: targetMenus.map((m) => ({ id: m.id, portions: m.portions, onlineQuota: m.onlineQuota })),
+    });
+  }
+
+  function handleUndo() {
+    if (!undoSnapshot) return;
+    const snap = undoSnapshot;
+    setUndoSnapshot(null);
+    setLastOrderSummary(null);
+    run(
+      actions.restoreUndoSnapshot(snap, `Undo Tier 1: membatalkan "${snap.label}"`),
+      `Berhasil membatalkan: ${snap.label}`
     );
-    if (msg) {
-      addLog(msg);
-      showToast(msg);
+  }
+
+  function handleSimulateOrder(menuId, action, qty = 1) {
+    const target = menus.find((m) => m.id === menuId);
+    if (!target) return null;
+    const outcome = computeBomOrderOutcome({
+      menu: target,
+      action,
+      qty,
+      categories,
+      menus,
+      requests,
+      cashAvailable,
+      dueSoon,
+      onlineEnabled,
+    });
+    if (outcome.updatedItemDocs.length || outcome.updatedMenuDocs.length) {
+      const affectedItemIds = new Set(outcome.updatedItemDocs.map((i) => i.id));
+      const affectedMenuIds = new Set(outcome.updatedMenuDocs.map((m) => m.id));
+      captureUndo(
+        outcome.toastText,
+        allItems.filter((i) => affectedItemIds.has(i.id)),
+        menus.filter((m) => affectedMenuIds.has(m.id))
+      );
     }
+    if (outcome.bannerSummary) {
+      setLastOrderSummary(outcome.bannerSummary);
+    }
+    run(actions.commitBomOrder(outcome), outcome.toastText);
+    return outcome;
   }
 
   function handleAdjust(itemId, delta) {
-    setCategories((prev) =>
-      prev.map((cat) => ({
-        ...cat,
-        items: cat.items.map((item) =>
-          item.id === itemId
-            ? { ...item, quantity: Math.max(0, Math.round((item.quantity + delta) * 100) / 100) }
-            : item
-        ),
-      }))
-    );
+    const target = allItems.find((i) => i.id === itemId);
+    if (target) {
+      captureUndo(`Adjust ${target.name.replace('\n', ' ')}`, [target], []);
+    }
+    run(actions.adjustQuantity(itemId, delta));
+  }
+
+  function handleSaveStock(itemId, patch) {
+    run(actions.updateStock(itemId, patch), 'Detail stok & FEFO diperbarui');
+    addLog(`Updated stock details: ${itemId}`);
+  }
+
+  function handleDeleteStock(itemId) {
+    const target = allItems.find((i) => i.id === itemId);
+    run(actions.deleteStock(itemId), target ? `Deleted ${target.name.replace('\n', ' ')}` : undefined);
+    if (target) addLog(`Deleted stock item: ${target.name.replace('\n', ' ')}`);
+  }
+
+  function handleCreateCategory(catId, title) {
+    run(actions.createCategory(catId, title));
+    addLog(`Created category: ${title}`);
   }
 
   function handleSetStockQty(itemId, qty) {
-    setCategories((prev) =>
-      prev.map((cat) => ({
-        ...cat,
-        items: cat.items.map((item) => (item.id === itemId ? { ...item, quantity: qty } : item)),
-      }))
-    );
+    run(actions.setStockQty(itemId, qty));
   }
 
   function handleAddStock(categoryId, newItem) {
-    setCategories((prev) =>
-      prev.map((cat) =>
-        cat.id === categoryId ? { ...cat, items: [...cat.items, newItem] } : cat
-      )
-    );
+    run(actions.addStock(categoryId, newItem), `Added ${newItem.name} to stocks`);
     addLog(`Added stock item: ${newItem.name}`);
-    showToast(`Added ${newItem.name} to stocks`);
   }
 
   function handleAddMenu(newMenu) {
-    setMenus((prev) => [newMenu, ...prev]);
+    run(actions.addMenu(newMenu), `Added ${newMenu.name} to menus`);
     addLog(`Added menu item: ${newMenu.name} (${newMenu.category})`);
-    showToast(`Added ${newMenu.name} to menus`);
   }
 
   function handleSaveMenu(updated) {
-    setMenus((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+    run(actions.saveMenu(updated), `Saved ${updated.name}`);
     addLog(`Updated menu: ${updated.name}`);
-    showToast(`Saved ${updated.name}`);
   }
 
   function handleDeleteMenu(menuId) {
     const target = menus.find((m) => m.id === menuId);
-    setMenus((prev) => prev.filter((m) => m.id !== menuId));
+    run(actions.deleteMenu(menuId), target ? `Deleted ${target.name}` : undefined);
     if (target) {
       addLog(`Deleted menu: ${target.name}`);
-      showToast(`Deleted ${target.name}`);
     }
-  }
-
-  function handleUpdateKasbon(id, amount) {
-    setKasbon((prev) => prev.map((k) => (k.id === id ? { ...k, amount } : k)));
   }
 
   function handleRequestRestock(item) {
     const cleanName = item.name.replace('\n', ' ');
-    setRequests((prev) => {
-      if (prev.some((r) => r.id === item.id)) return prev;
-      return [
-        ...prev,
-        {
-          id: item.id,
-          name: cleanName,
-          brand: item.brand,
-          supplier: item.supplier || 'Preferred Supplier',
-          qty: 4,
-          unit: item.unit,
-          unitCost: item.unitCost || 25000,
-        },
-      ];
-    });
-    showToast(`Drafted restock PO for ${cleanName}`);
+    if (requests.some((r) => r.id === item.id)) {
+      showToast(`${cleanName} already in PO queue`);
+      return;
+    }
+    const drafts = buildCashAwareDrafts([item], requests, menus, cashAvailable, dueSoon);
+    if (drafts.length > 0) {
+      run(actions.addRequests(drafts), `Drafted restock PO for ${cleanName}`);
+      addLog(
+        `Drafted cash-aware PO: ${cleanName} (+${drafts[0].qty} ${drafts[0].unit} · ${formatRupiah(
+          drafts[0].qty * drafts[0].unitCost
+        )})`
+      );
+    }
   }
 
   function handleAutoDraftLowStock() {
@@ -340,55 +356,53 @@ export default function App() {
       showToast('All stock levels are healthy!');
       return;
     }
-    setRequests((prev) => {
-      const existingIds = new Set(prev.map((r) => r.id));
-      const additions = lowItems
-        .filter((i) => !existingIds.has(i.id))
-        .map((i) => ({
-          id: i.id,
-          name: i.name.replace('\n', ' '),
-          brand: i.brand,
-          supplier: i.supplier || 'Preferred Supplier',
-          qty: getStockLevel(i) === 'critical' ? 6 : 4,
-          unit: i.unit,
-          unitCost: i.unitCost || 25000,
-        }));
-      return [...prev, ...additions];
-    });
-    showToast(`Drafted ${lowItems.length} low-stock PO item(s)`);
+    const drafts = buildCashAwareDrafts(lowItems, requests, menus, cashAvailable, dueSoon);
+    if (drafts.length === 0) {
+      showToast('Semua item stok rendah sudah ada di antrean PO');
+      return;
+    }
+    run(actions.addRequests(drafts), `Drafted ${drafts.length} cash-aware PO item(s)`);
+    addLog(`Auto-drafted ${drafts.length} cash-aware low-stock PO item(s)`);
   }
 
   function handleApproveRequest(req) {
     if (!isOwner) {
       showToast('Only Pemilik can approve Tier 2 POs (RBAC)');
+      addLog(`RBAC Blocked: Karyawan mencoba menyetujui PO Tier 2 (${req.name})`);
       return;
     }
-    setRequests((p) => p.filter((r) => r.id !== req.id));
-    setTrustProgress((t) => Math.min(10, t + 1));
-    addLog(`PO approved & sent to ${req.supplier}: ${req.name} (+${req.qty} ${req.unit})`);
-    showToast(`PO sent to ${req.supplier} via WhatsApp`);
+    const nextTrust = req.edited ? trustProgress : Math.min(10, trustProgress + 1);
+    const logText = `PO approved & sent to ${req.supplier}: ${req.name} (+${req.qty} ${
+      req.unit
+    } · ${formatRupiah((req.unitCost || 0) * req.qty)})`;
+    run(
+      actions.approvePo({ req, nextTrust, logText }),
+      `PO approved & logged for ${req.supplier}`
+    );
   }
 
   function handleUpdateRequestQty(reqId, nextQty) {
     const safeQty = Math.max(0.5, Math.round(nextQty * 100) / 100);
-    setRequests((prev) =>
-      prev.map((r) => (r.id === reqId ? { ...r, qty: safeQty } : r))
-    );
+    run(actions.updateRequest(reqId, { qty: safeQty, edited: true }));
   }
 
   function handleResetDemo() {
-    localStorage.removeItem(STORAGE_KEY);
-    setBrand(deepClone(seedData.brand ?? INITIAL_BRAND));
-    setCategories(deepClone(seedData.categories ?? INITIAL_INVENTORY));
-    setMenus(deepClone(seedData.menus ?? INITIAL_MENUS));
-    setKasbon(deepClone(seedData.kasbon ?? INITIAL_KASBON));
-    setCashAvailable(seedData.cashAvailable ?? OUTLET_META.cashAvailable);
-    setRequests(deepClone(seedData.requests ?? []));
-    setTrustProgress(seedData.trustProgress ?? OUTLET_META.trustProgress);
-    setOnlineEnabled(seedData.onlineEnabled ?? true);
-    setAuditLog(deepClone(seedData.auditLog ?? INITIAL_AUDIT_LOG));
-    setRole(seedData.role ?? 'owner');
-    showToast('Demo data reset to andbrew defaults');
+    const payload = {
+      theme: seedData.theme ?? 'dark',
+      brand: seedData.brand ?? INITIAL_BRAND,
+      categories: seedData.categories ?? INITIAL_INVENTORY,
+      menus: seedData.menus ?? INITIAL_MENUS,
+      kasbon: seedData.kasbon ?? INITIAL_KASBON,
+      cashAvailable: seedData.cashAvailable ?? OUTLET_META.cashAvailable,
+      requests: seedData.requests ?? [],
+      trustProgress: seedData.trustProgress ?? OUTLET_META.trustProgress,
+      onlineEnabled: seedData.onlineEnabled ?? true,
+    };
+    setLastOrderSummary(null);
+    run(
+      actions.replaceDataset(payload, 'Demo data reset to andbrew defaults'),
+      'Demo data reset to andbrew defaults'
+    );
   }
 
   function handleExportJson() {
@@ -420,24 +434,16 @@ export default function App() {
       showToast('Invalid JSON file');
       return;
     }
-    if (jsonData.theme) setTheme(jsonData.theme);
-    if (jsonData.brand) setBrand(jsonData.brand);
-    if (Array.isArray(jsonData.categories)) setCategories(jsonData.categories);
-    if (Array.isArray(jsonData.menus)) setMenus(jsonData.menus);
-    if (Array.isArray(jsonData.kasbon)) setKasbon(jsonData.kasbon);
-    if (typeof jsonData.cashAvailable === 'number') setCashAvailable(jsonData.cashAvailable);
-    if (Array.isArray(jsonData.requests)) setRequests(jsonData.requests);
-    if (jsonData.role) setRole(jsonData.role);
-    if (typeof jsonData.onlineEnabled === 'boolean') setOnlineEnabled(jsonData.onlineEnabled);
-    if (typeof jsonData.trustProgress === 'number') setTrustProgress(jsonData.trustProgress);
-    if (Array.isArray(jsonData.auditLog)) setAuditLog(jsonData.auditLog);
     const stockCount = Array.isArray(jsonData.categories)
       ? jsonData.categories.reduce((sum, c) => sum + (c.items?.length || 0), 0)
       : allItems.length;
     const menuCount = Array.isArray(jsonData.menus) ? jsonData.menus.length : menus.length;
-    addLog(`Imported JSON: ${stockCount} stocks & ${menuCount} menus`);
+    if (jsonData.role) setRole(jsonData.role);
+    run(
+      actions.replaceDataset(jsonData, `Imported JSON: ${stockCount} stocks & ${menuCount} menus`),
+      `Imported ${stockCount} stocks & ${menuCount} menus`
+    );
     setActiveTab('stocks');
-    showToast(`Imported ${stockCount} stocks & ${menuCount} menus`);
   }
 
   function handleHeaderAdd() {
@@ -450,6 +456,26 @@ export default function App() {
     }
   }
 
+  const expiringItems = useMemo(() => getExpiringItems(allItems, 4), [allItems]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FFFAF5] dark:bg-[#120D0A] flex items-center justify-center text-[#532F0E] dark:text-[#FBF1E8] text-[18px]">
+        Memuat data outlet...
+      </div>
+    );
+  }
+
+  if (needsOnboarding) {
+    return (
+      <OnboardingModal
+        displayName={account?.profile?.displayName || account?.user?.displayName || ''}
+        onStartBlank={(info) => run(actions.initBlankOutlet(info), 'Toko baru siap dipakai!')}
+        onLoadDemo={() => run(actions.loadDemoOutlet(), 'Data demo andbrew coffee dimuat!')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen w-full bg-[#FFFAF5] dark:bg-[#120D0A] text-[#23150C] dark:text-[#FBF1E8] transition-colors duration-200">
       <div className="min-h-screen flex flex-col max-w-[1440px] mx-auto">
@@ -459,6 +485,15 @@ export default function App() {
           requestCount={requests.length}
           onAddClick={handleHeaderAdd}
           isOwner={isOwner}
+          account={account}
+          theme={theme}
+          onToggleTheme={() => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const next = isDark ? 'light' : 'dark';
+            localStorage.setItem('adakok_theme', next);
+            run(actions.setTheme(next));
+          }}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
 
         <main className="flex-1 px-6 sm:px-10 pb-14 pt-3 flex flex-col gap-7">
@@ -604,16 +639,117 @@ export default function App() {
                   value={stockSort}
                   onChange={(e) => setStockSort(e.target.value)}
                   aria-label="Sort stocks"
-                  className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
+                  className="h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
                 >
                   <option value="default">Sort: Category order</option>
                   <option value="name">Sort: Name (A–Z)</option>
                   <option value="qty-asc">Sort: Lowest qty</option>
                   <option value="qty-desc">Sort: Highest qty</option>
                 </select>
+
+                <button
+                  type="button"
+                  onClick={() => setScannerModal({ open: true, mode: 'receipt' })}
+                  className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Icon name="scan" size={15} />
+                  <span>Scan Nota / CSV</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setReportModal({ open: true, tab: 'morning' })}
+                  className="h-[40px] px-4 rounded-[120px] bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:bg-[#F9AD66]/50 transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Icon name="sun" size={15} />
+                  <span>Briefing &amp; Tutup Hari</span>
+                </button>
               </section>
 
-              {filteredCategories.length === 0 ? (
+              {/* FEFO Anti-Waste Alert Strip */}
+              {expiringItems.length > 0 && (
+                <section className="rounded-[20px] bg-[#F8C465]/20 dark:bg-[#2E2216] border border-[#F8C465]/45 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-[13px] text-[#532F0E] dark:text-[#FBF1E8]">
+                    <b>Anti-Waste (FEFO):</b> {expiringItems.length} bahan mendekati kedaluwarsa —{' '}
+                    {expiringItems
+                      .slice(0, 3)
+                      .map((i) => `${i.name.replace('\n', ' ')} (${i.expiryDays}h)`)
+                      .join(', ')}
+                    .
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const promo = buildAntiWastePromo(expiringItems[0], menus, brand);
+                      setPromoPreview(promo);
+                      addLog(promo.logText);
+                    }}
+                    className="h-[34px] px-4 rounded-[120px] bg-[#532F0E] dark:bg-[#F9AD66] text-white dark:text-[#16110E] text-[12px] font-bold cursor-pointer hover:opacity-90 shrink-0"
+                  >
+                    Buat Promo Anti-Waste
+                  </button>
+                </section>
+              )}
+
+              {promoPreview && (
+                <section className="rounded-[20px] bg-white dark:bg-[#201813] border border-[#1F8A5B]/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-elevated">
+                  <div className="text-[13px] text-[#532F0E] dark:text-[#FBF1E8] whitespace-pre-line max-w-[680px]">
+                    <span className="font-bold text-[#1F8A5B] dark:text-emerald-400">
+                      Draf Promo WA Siap Kirim:
+                    </span>{' '}
+                    {promoPreview.message}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={promoPreview.waUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="h-[34px] px-4 rounded-full bg-[#1F8A5B] text-white text-[12px] font-bold flex items-center"
+                    >
+                      Kirim WA ↗
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setPromoPreview(null)}
+                      className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#332721] flex items-center justify-center cursor-pointer"
+                      aria-label="Tutup preview promo"
+                    >
+                      <Icon name="close" size={12} />
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {allItems.length === 0 ? (
+                <div className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-8 flex flex-wrap items-center justify-between gap-4 card-elevated">
+                  <div>
+                    <p className="text-[22px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+                      Toko masih kosong (mulai dari 0).
+                    </p>
+                    <p className="text-[14px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1">
+                      Tambahkan stok bahan baku pertamamu, atau muat data demo <b>andbrew coffee</b>.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    {isOwner && (
+                      <button
+                        type="button"
+                        onClick={() => setAddMode('stocks')}
+                        className="h-[44px] px-6 rounded-[120px] bg-[#F96666] text-white text-[14px] font-bold cursor-pointer hover:bg-[#f05252]"
+                      >
+                        + Tambah Stok Pertama
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => run(actions.loadDemoOutlet(), 'Data demo andbrew coffee dimuat!')}
+                      className="h-[44px] px-5 rounded-[120px] bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] text-[14px] font-bold cursor-pointer"
+                    >
+                      Isi Data Demo andbrew
+                    </button>
+                  </div>
+                </div>
+              ) : filteredCategories.length === 0 ? (
                 <div className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-8 text-[#532F0E] dark:text-[#FBF1E8]">
                   <p className="text-[18px] font-bold">No matching stock items.</p>
                   <p className="text-[14px] opacity-70 mt-1">
@@ -657,6 +793,14 @@ export default function App() {
               menus={menus}
               allItems={allItems}
               brandName={brand.brandName}
+              isOwner={isOwner}
+              onlineEnabled={onlineEnabled}
+              lastOrderSummary={lastOrderSummary}
+              undoAvailable={Boolean(undoSnapshot)}
+              onUndo={handleUndo}
+              onClearOrderSummary={() => setLastOrderSummary(null)}
+              onGoToTab={setActiveTab}
+              onAddMenuClick={() => setAddMode('menus')}
               onBufferChange={handleBufferChange}
               onSimulateOrder={handleSimulateOrder}
               onSelectMenu={(m) => setSelectedMenuId(m.id)}
@@ -714,35 +858,77 @@ export default function App() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-4 max-w-[760px]">
-                  {requests.map((req) => (
+                  {requests.map((req) => {
+                    const stockItem = allItems.find((i) => i.id === req.id);
+                    const info = stockItem
+                      ? analyzeItemForPo(stockItem, menus, cashAvailable, dueSoon)
+                      : null;
+                    const lineCost = (req.unitCost || 0) * req.qty;
+                    const cashPct =
+                      cashAvailable > 0 ? Math.min(999, Math.round((lineCost / cashAvailable) * 100)) : 100;
+                    const menuNames =
+                      info?.dependentMenus?.map((m) => m.name) || req.dependentMenuNames || [];
+
+                    return (
                     <div
                       key={req.id}
                       className="rounded-[24px] bg-white dark:bg-[#201813] px-6 py-5 flex flex-wrap items-center justify-between gap-4 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated"
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="text-[20px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
                             {req.name}
                           </h3>
                           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F8C465] text-[#532F0E]">
                             Tier 2
                           </span>
+                          {req.cashTrimmed && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F9AD66]/30 text-[#532F0E] dark:text-[#F9AD66]">
+                              Cash-trimmed
+                            </span>
+                          )}
                         </div>
                         <p className="text-[14px] text-[#532F0E]/75 dark:text-[#F2DEC9]/70">
                           {req.brand} · {req.supplier}
                         </p>
-                        <details className="mt-2 text-[13px] text-[#532F0E]/80 dark:text-[#F2DEC9]/75">
-                          <summary className="cursor-pointer font-bold text-[#F96666]">
+                        <details className="mt-2 text-[13px] text-[#532F0E]/85 dark:text-[#F2DEC9]/80">
+                          <summary className="cursor-pointer font-bold text-[#F96666] select-none">
                             Kenapa?
                           </summary>
-                          <p className="mt-1 max-w-[420px] leading-relaxed">
-                            Diprioritaskan karena menopang menu utama. {req.supplier} memiliki
-                            reliabilitas pengiriman tertinggi dibanding opsi termurah. Memerlukan
-                            persetujuan Tier 2 sebelum dikirim via WhatsApp.
-                          </p>
+                          <div className="mt-2 rounded-[16px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#EFE6DE] dark:border-[#3A2E26] p-3.5 max-w-[460px] flex flex-col gap-1.5 leading-relaxed">
+                            {stockItem && (
+                              <p>
+                                <b>Stok &amp; Forecast:</b> Sisa ~{formatQty(stockItem.quantity)}{' '}
+                                {req.unit} (ambang {stockItem.lowThreshold} {req.unit}, estimasi habis{' '}
+                                <b>{info?.daysLeft}</b> · pakai {stockItem.dailyUsage || 0}{' '}
+                                {req.unit}/hari).
+                              </p>
+                            )}
+                            <p>
+                              <b>Proteksi Omzet (BOM):</b> Menopang{' '}
+                              <b>{menuNames.length} menu</b> (
+                              {menuNames.length > 0
+                                ? menuNames.slice(0, 3).join(', ') +
+                                  (menuNames.length > 3 ? ` +${menuNames.length - 3}` : '')
+                                : 'stok operasional dapur'}
+                              ).
+                            </p>
+                            {isOwner && (
+                              <p>
+                                <b>Sadar Kas (≤ H+3):</b> Biaya <b>{formatRupiah(lineCost)}</b> (
+                                {cashPct}% dari Kas Tersedia {formatRupiah(cashAvailable)} setelah
+                                sisihkan {formatRupiah(dueSoon)} tagihan ≤ H+3)
+                                {req.cashTrimmed ? ' · Qty disesuaikan agar aman di dalam kas.' : '.'}
+                              </p>
+                            )}
+                            <p>
+                              <b>Governance:</b> {req.supplier} · Tier 2 HITL (Trust Ladder{' '}
+                              {trustProgress}/10 menuju Auto-PO &lt; {formatRupiah(poLimit)}).
+                            </p>
+                          </div>
                         </details>
                       </div>
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <div className="flex flex-col items-end gap-1 mr-1">
                           <div className="inline-flex items-center gap-1 rounded-[120px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#E5DAD0] dark:border-[#3E3129] p-1">
                             <button
@@ -778,7 +964,7 @@ export default function App() {
                           </div>
                           {isOwner && (
                             <p className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/65 tabular-nums pr-1">
-                              {formatRupiah((req.unitCost || 0) * req.qty)}
+                              {formatRupiah(lineCost)}
                             </p>
                           )}
                         </div>
@@ -791,20 +977,192 @@ export default function App() {
                               : 'bg-[#D2CCCC] dark:bg-[#3E3129] text-[#532F0E]/70 dark:text-[#F2DEC9]/60'
                           }`}
                         >
-                          Approve & Send
+                          Approve &amp; Send
                         </button>
+                        {isOwner && (
+                          <a
+                            href={buildSupplierWhatsAppUrl(req, brand)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-3.5 py-2 rounded-[120px] bg-[#F9AD66]/25 dark:bg-[#F9AD66]/15 text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold hover:bg-[#F9AD66]/45 transition-colors"
+                          >
+                            WA ↗
+                          </a>
+                        )}
                         <button
                           type="button"
-                          onClick={() => setRequests((p) => p.filter((r) => r.id !== req.id))}
+                          onClick={() => run(actions.removeRequest(req.id))}
                           className="px-3.5 py-2 rounded-[120px] bg-[#FAF4EE] dark:bg-[#2B211B] text-[#532F0E]/70 dark:text-[#F2DEC9]/80 text-[13px] cursor-pointer hover:bg-[#EAEAEA] dark:hover:bg-[#3E3129]"
                         >
                           Dismiss
                         </button>
                       </div>
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               )}
+
+              {/* Active Purchase Orders (State Machine) */}
+              {purchaseOrders.length > 0 && (
+                <div className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-5 max-w-[760px] card-elevated flex flex-col gap-3">
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+                      Active Purchase Orders (State Machine)
+                    </h3>
+                    <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65">
+                      Alur PO: SENT → RECEIVED (tambah stok) atau REPLAN_REQUIRED (guard kenaikan harga +12%).
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    {purchaseOrders.slice(0, 6).map((po) => {
+                      const st = po.status || 'SENT';
+                      const badgeCls =
+                        st === 'RECEIVED'
+                          ? 'bg-[#1F8A5B]/15 text-[#1F8A5B] dark:text-emerald-400'
+                          : st === 'REPLAN_REQUIRED'
+                          ? 'bg-[#F96666] text-white'
+                          : st === 'CANCELLED'
+                          ? 'bg-[#EAEAEA] dark:bg-[#332721] text-[#532F0E]/60 dark:text-[#F2DEC9]/60'
+                          : 'bg-[#F8C465] text-[#532F0E]';
+                      return (
+                        <div
+                          key={po.id}
+                          className="rounded-[18px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 flex flex-col gap-2.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full mr-2 ${badgeCls}`}>
+                                {st}
+                              </span>
+                              <span className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+                                {po.name} (+{po.qty} {po.unit})
+                              </span>
+                              <p className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-0.5">
+                                {po.supplier}
+                                {isOwner ? ` · ${formatRupiah((po.unitCost || 0) * po.qty)}` : ''}
+                              </p>
+                            </div>
+                            {st === 'SENT' && isOwner && (
+                              <div className="flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const currentItem = allItems.find((i) => i.id === po.itemId);
+                                    run(
+                                      actions.confirmPoReceipt(po, currentItem),
+                                      `+${po.qty} ${po.unit} ${po.name} masuk ke stocks!`
+                                    );
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-full bg-[#1F8A5B] text-white text-[12px] font-bold cursor-pointer hover:bg-[#18734B] inline-flex items-center gap-1.5"
+                                >
+                                  <Icon name="check" size={13} />
+                                  <span>Barang Tiba (+Stok)</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    run(
+                                      actions.simulateSupplierReply(po),
+                                      `Simulasi balasan supplier (+12%): REPLAN_REQUIRED`
+                                    )
+                                  }
+                                  className="px-3.5 py-1.5 rounded-full bg-[#F9AD66]/30 text-[#532F0E] dark:text-[#FBF1E8] text-[12px] font-bold cursor-pointer hover:bg-[#F9AD66]/50 inline-flex items-center gap-1.5"
+                                >
+                                  <Icon name="zap" size={13} />
+                                  <span>Simulasi Harga +12%</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                          {st === 'REPLAN_REQUIRED' && (
+                            <div className="rounded-[12px] bg-[#F96666]/10 border border-[#F96666]/30 p-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                              <span className="text-[#9b1c1c] dark:text-[#FF9E9E] flex items-start gap-1.5">
+                                <Icon name="alert" size={14} className="mt-[2px]" />
+                                <span>
+                                  Supplier naik harga +12% jadi{' '}
+                                  <b>{formatRupiah(po.proposedUnitCost || po.unitCost)}</b>/{po.unit}.
+                                  Prompt-injection guard aktif — butuh izin ulang Pemilik.
+                                </span>
+                              </span>
+                              {isOwner && (
+                                <div className="flex gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => run(actions.resolvePoReplan(po, 'accept'), 'Harga baru disetujui')}
+                                    className="px-3 py-1 rounded-full bg-[#F96666] text-white font-bold cursor-pointer"
+                                  >
+                                    Setujui Harga Baru
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => run(actions.resolvePoReplan(po, 'cancel'), 'PO dibatalkan')}
+                                    className="px-3 py-1 rounded-full bg-white dark:bg-[#261D18] text-[#532F0E] dark:text-[#FBF1E8] font-bold cursor-pointer"
+                                  >
+                                    Batalkan PO
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Live Append-Only Audit Trail */}
+              <div className="rounded-[24px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-5 max-w-[760px] card-elevated flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-[16px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
+                      Append-Only Audit Trail (Live)
+                    </h3>
+                    <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65">
+                      Catatan mutasi stok BOM, auto-pause GoFood, &amp; persetujuan PO di Firestore.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {undoSnapshot && (
+                      <button
+                        type="button"
+                        onClick={handleUndo}
+                        className="px-3 py-1 rounded-full bg-[#F9AD66]/30 text-[#532F0E] dark:text-[#FBF1E8] text-[12px] font-bold cursor-pointer hover:bg-[#F9AD66]/50 inline-flex items-center gap-1.5"
+                      >
+                        <Icon name="undo" size={13} />
+                        <span>Undo aksi terakhir</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('settings')}
+                      className="text-[12px] font-bold text-[#F96666] hover:underline cursor-pointer"
+                    >
+                      Lihat semua →
+                    </button>
+                  </div>
+                </div>
+                {auditLog.length === 0 ? (
+                  <p className="text-[13px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60">
+                    Belum ada aktivitas tercatat.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[#F2EAE2] dark:divide-[#2E241E]">
+                    {auditLog.slice(0, 6).map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="py-2 flex items-start justify-between gap-4 text-[13px]"
+                      >
+                        <span className="text-[#532F0E] dark:text-[#FBF1E8]">{entry.text}</span>
+                        <span className="text-[11px] text-[#532F0E]/55 dark:text-[#F2DEC9]/55 shrink-0 tabular-nums">
+                          {entry.time}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </section>
           )}
 
@@ -820,7 +1178,109 @@ export default function App() {
                     buffers.
                   </p>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!opnameMode) {
+                        const initial = {};
+                        allItems.forEach((it) => {
+                          initial[it.id] = it.quantity;
+                        });
+                        setOpnameCounts(initial);
+                        setOpnameMode(true);
+                      } else {
+                        setOpnameMode(false);
+                        setOpnameCounts({});
+                      }
+                    }}
+                    className={`h-[40px] px-4 rounded-[120px] text-[13px] font-bold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
+                      opnameMode
+                        ? 'bg-[#532F0E] dark:bg-[#F9AD66] text-white dark:text-[#16110E]'
+                        : 'bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] hover:bg-[#F9AD66]/50'
+                    }`}
+                  >
+                    <Icon name={opnameMode ? 'close' : 'clipboard'} size={14} />
+                    <span>{opnameMode ? 'Tutup Opname' : 'Mode Stock Opname'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const header = 'Item,Brand,Category,Supplier,Quantity,Unit,Forecast,Status';
+                      const rows = allItems.map((it) => {
+                        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                        return [
+                          esc(it.name.replace('\n', ' ')),
+                          esc(it.brand),
+                          esc(it.category),
+                          esc(it.supplier || ''),
+                          it.quantity,
+                          esc(it.unit),
+                          esc(estimateDaysLeft(it)),
+                          esc(getStockLevel(it)),
+                        ].join(',');
+                      });
+                      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `adakok-ledger-${(brand.brandName || 'outlet').toLowerCase().replace(/\s+/g, '-')}.csv`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                      showToast('Ledger exported as CSV');
+                    }}
+                    className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] inline-flex items-center gap-1.5"
+                  >
+                    <Icon name="download" size={14} />
+                    <span>Export CSV</span>
+                  </button>
+                </div>
               </div>
+
+              {opnameMode && (() => {
+                const changed = allItems.filter(
+                  (it) =>
+                    typeof opnameCounts[it.id] === 'number' &&
+                    Math.abs(opnameCounts[it.id] - it.quantity) > 0.0001
+                );
+                return (
+                  <div className="rounded-[18px] bg-[#F9AD66]/20 dark:bg-[#2E2216] border border-[#F9AD66]/45 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[13px] text-[#532F0E] dark:text-[#FBF1E8]">
+                      <b>Mode Stock Opname aktif:</b> ubah angka stok fisik di tabel.{' '}
+                      <b>{changed.length}</b> perubahan belum disimpan.
+                    </span>
+                    <button
+                      type="button"
+                      disabled={changed.length === 0}
+                      onClick={() => {
+                        const updates = changed.map((it) => ({
+                          id: it.id,
+                          quantity: opnameCounts[it.id],
+                        }));
+                        const summary = changed
+                          .slice(0, 3)
+                          .map((it) => {
+                            const d = Math.round((opnameCounts[it.id] - it.quantity) * 1000) / 1000;
+                            return `${it.name.replace('\n', ' ')} (${d >= 0 ? '+' : ''}${d})`;
+                          })
+                          .join(', ');
+                        run(
+                          actions.batchSetStockQuantities(
+                            updates,
+                            `Stock Opname selesai: ${changed.length} item disesuaikan (${summary}${changed.length > 3 ? '…' : ''})`
+                          ),
+                          `Stock Opname disimpan (${changed.length} perubahan)`
+                        );
+                        setOpnameMode(false);
+                        setOpnameCounts({});
+                      }}
+                      className="h-[36px] px-4 rounded-full bg-[#1F8A5B] text-white text-[12px] font-bold cursor-pointer hover:bg-[#18734B] disabled:opacity-45"
+                    >
+                      Simpan Rekonsiliasi Opname ({changed.length})
+                    </button>
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative flex-1 min-w-[200px] max-w-[320px]">
@@ -862,7 +1322,7 @@ export default function App() {
                   value={sheetSort}
                   onChange={(e) => setSheetSort(e.target.value)}
                   aria-label="Sort sheets"
-                  className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
+                  className="h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
                 >
                   <option value="default">Sort: Default</option>
                   <option value="name">Sort: Name (A–Z)</option>
@@ -885,6 +1345,11 @@ export default function App() {
                       <th className="py-3.5 px-5 text-[13px] font-bold uppercase tracking-wider">
                         Stock
                       </th>
+                      {opnameMode && (
+                        <th className="py-3.5 px-5 text-[13px] font-bold uppercase tracking-wider">
+                          Selisih
+                        </th>
+                      )}
                       <th className="py-3.5 px-5 text-[13px] font-bold uppercase tracking-wider">
                         Forecast
                       </th>
@@ -916,8 +1381,42 @@ export default function App() {
                             {item.supplier || '—'}
                           </td>
                           <td className="py-3.5 px-5 text-[14px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
-                            ~{formatQty(item.quantity)} {item.unit}
+                            {opnameMode ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  value={opnameCounts[item.id] ?? item.quantity}
+                                  onChange={(e) =>
+                                    setOpnameCounts((prev) => ({
+                                      ...prev,
+                                      [item.id]: Math.max(0, Number(e.target.value) || 0),
+                                    }))
+                                  }
+                                  className="w-[78px] h-[34px] px-2 rounded-[10px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#F9AD66] text-right font-bold tabular-nums focus:outline-none focus:border-[#F96666]"
+                                />
+                                <span className="text-[12px] font-normal opacity-70">{item.unit}</span>
+                              </div>
+                            ) : (
+                              <>~{formatQty(item.quantity)} {item.unit}</>
+                            )}
                           </td>
+                          {opnameMode && (() => {
+                            const val = opnameCounts[item.id] ?? item.quantity;
+                            const diff = Math.round((val - item.quantity) * 1000) / 1000;
+                            return (
+                              <td className="py-3.5 px-5 text-[13px] font-bold tabular-nums">
+                                {Math.abs(diff) < 0.0001 ? (
+                                  <span className="text-[#1F8A5B] dark:text-emerald-400">0 Sesuai</span>
+                                ) : (
+                                  <span className={diff < 0 ? 'text-[#F96666]' : 'text-[#532F0E] dark:text-[#F9AD66]'}>
+                                    {diff > 0 ? `+${diff}` : diff} {item.unit}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })()}
                           <td className="py-3.5 px-5 text-[14px] text-[#532F0E]/80 dark:text-[#F2DEC9]/75">
                             {estimateDaysLeft(item)}
                           </td>
@@ -946,14 +1445,46 @@ export default function App() {
             </section>
           )}
 
+          {activeTab === 'insights' && (
+            <InsightsPage
+              allItems={allItems}
+              menus={menus}
+              cashAvailable={cashAvailable}
+              isOwner={isOwner}
+              onDraftRushPo={(atRiskItems) => {
+                const drafts = buildCashAwareDrafts(
+                  atRiskItems,
+                  requests,
+                  menus,
+                  cashAvailable,
+                  dueSoon
+                );
+                if (!drafts.length) {
+                  showToast('Semua bahan berisiko sudah ada di antrean PO');
+                  setActiveTab('request');
+                  return;
+                }
+                run(
+                  actions.addRequests(drafts),
+                  `Drafted ${drafts.length} PO antisipasi Weekend Rush`
+                );
+                addLog(`Weekend Rush Simulator: +${drafts.length} cash-aware PO draft dibuat`);
+                setActiveTab('request');
+              }}
+            />
+          )}
+
           {activeTab === 'account' && (
             <AccountPage
               brand={brand}
               onSaveBrand={(next) => {
-                setBrand(next);
+                run(actions.saveBrand(next));
                 addLog(`Updated brand profile: ${next.brandName}`);
               }}
               role={role}
+              onRoleChange={setRole}
+              account={account}
+              onSignOut={account ? () => run(account.signOut()) : null}
               onShowToast={showToast}
             />
           )}
@@ -961,21 +1492,30 @@ export default function App() {
           {activeTab === 'settings' && (
             <SettingsPage
               theme={theme}
-              onThemeChange={setTheme}
+              onThemeChange={(v) => {
+                localStorage.setItem('adakok_theme', v);
+                run(actions.setTheme(v));
+              }}
               role={role}
               onRoleChange={setRole}
               onlineEnabled={onlineEnabled}
-              onToggleOnline={() => setOnlineEnabled((v) => !v)}
+              onToggleOnline={() => run(actions.setOnlineEnabled(!onlineEnabled))}
               trustProgress={trustProgress}
-              poLimit={OUTLET_META.poLimit}
+              poLimit={poLimit}
               cashAvailable={cashAvailable}
-              onCashChange={setCashAvailable}
+              onCashChange={(v) => run(actions.setCashAvailable(v))}
               categories={categories}
               onSetStockQty={handleSetStockQty}
               menus={menus}
               onUpdateMenuField={handleUpdateMenuField}
               auditLog={auditLog}
               onResetDemo={handleResetDemo}
+              onResetBlank={() => {
+                setLastOrderSummary(null);
+                setUndoSnapshot(null);
+                run(actions.resetToBlank(), 'Toko dikosongkan ke 0');
+              }}
+              onOpenReport={(tab) => setReportModal({ open: true, tab })}
               onExportJson={handleExportJson}
               onImportJson={handleImportJson}
               brand={brand}
@@ -986,9 +1526,12 @@ export default function App() {
 
         <StockAdjustModal
           item={selectedItem}
+          isOwner={isOwner}
           onClose={() => setSelectedItemId(null)}
           onAdjust={handleAdjust}
           onRequestRestock={handleRequestRestock}
+          onSaveStock={handleSaveStock}
+          onDeleteStock={handleDeleteStock}
         />
 
         <AddItemModal
@@ -998,6 +1541,7 @@ export default function App() {
           allItems={allItems}
           onAddStock={handleAddStock}
           onAddMenu={handleAddMenu}
+          onCreateCategory={handleCreateCategory}
         />
 
         <MenuEditModal
@@ -1007,6 +1551,120 @@ export default function App() {
           onClose={() => setSelectedMenuId(null)}
           onSave={handleSaveMenu}
           onDelete={handleDeleteMenu}
+        />
+
+        <DailyReportModal
+          open={reportModal.open}
+          initialTab={reportModal.tab}
+          onClose={() => setReportModal((r) => ({ ...r, open: false }))}
+          brand={brand}
+          allItems={allItems}
+          menus={menus}
+          requests={requests}
+          auditLog={auditLog}
+          cashAvailable={cashAvailable}
+          dueSoon={dueSoon}
+          isOwner={isOwner}
+          onAutoDraft={handleAutoDraftLowStock}
+          onConfirmClosing={(stats) => {
+            addLog(
+              `Tutup Hari dikonfirmasi: ${stats.dineInCount} dine-in, ${stats.gofoodCount} GoFood · Laba kotor ${formatRupiah(
+                stats.grossProfit
+              )}`
+            );
+            showToast('Tutup Hari dicatat di Audit Trail!');
+          }}
+        />
+
+        <SmartIngestModal
+          open={scannerModal.open}
+          initialMode={scannerModal.mode}
+          onClose={() => setScannerModal((s) => ({ ...s, open: false }))}
+          allItems={allItems}
+          menus={menus}
+          onApplyReceipt={(updates) => {
+            const summary = updates
+              .slice(0, 3)
+              .map((u) => `+${u.added} ${u.unit} ${u.name}`)
+              .join(', ');
+            run(
+              actions.batchSetStockQuantities(
+                updates.map(({ id, quantity }) => ({ id, quantity })),
+                `Scan Nota Restock: ${summary}${updates.length > 3 ? ` +${updates.length - 3}` : ''}`
+              ),
+              `${updates.length} stok dari nota berhasil ditambahkan!`
+            );
+          }}
+          onApplyPosOrders={(rows) => {
+            let total = 0;
+            for (const row of rows) {
+              handleSimulateOrder(row.menuId, row.action, row.qty);
+              total += row.qty;
+            }
+            showToast(`Impor CSV selesai: ${total} porsi dipotong dari stok BOM`);
+          }}
+        />
+
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          allItems={allItems}
+          menus={menus}
+          isOwner={isOwner}
+          isDark={
+            theme === 'dark' ||
+            (theme === 'system' &&
+              typeof window !== 'undefined' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+          }
+          onNavigate={setActiveTab}
+          onOpenReport={(tab) => setReportModal({ open: true, tab })}
+          onOpenScanner={(mode) => setScannerModal({ open: true, mode })}
+          onOpenOpname={() => {
+            const initial = {};
+            allItems.forEach((it) => {
+              initial[it.id] = it.quantity;
+            });
+            setOpnameCounts(initial);
+            setOpnameMode(true);
+            setActiveTab('sheets');
+          }}
+          onAutoDraft={handleAutoDraftLowStock}
+          onToggleTheme={() => {
+            const isDark = document.documentElement.classList.contains('dark');
+            const next = isDark ? 'light' : 'dark';
+            localStorage.setItem('adakok_theme', next);
+            run(actions.setTheme(next));
+          }}
+          onToggleRole={() => setRole(isOwner ? 'staff' : 'owner')}
+          onSelectStock={(id) => {
+            setActiveTab('stocks');
+            setSelectedItemId(id);
+          }}
+          onOrderMenu={(menuId, action) => {
+            handleSimulateOrder(menuId, action, 1);
+            setActiveTab('menus');
+          }}
+        />
+
+        <WhatsAppCompanion
+          role={role}
+          brand={brand}
+          allItems={allItems}
+          menus={menus}
+          requests={requests}
+          purchaseOrders={purchaseOrders}
+          cashAvailable={cashAvailable}
+          dueSoon={dueSoon}
+          onlineEnabled={onlineEnabled}
+          trustProgress={trustProgress}
+          poLimit={poLimit}
+          onExecuteOrder={handleSimulateOrder}
+          onApproveRequest={handleApproveRequest}
+          onUpdateRequestQty={handleUpdateRequestQty}
+          onDismissRequest={(reqId) => run(actions.removeRequest(reqId))}
+          onRbacBlocked={(logText) => addLog(logText)}
+          onOpenReport={(tab) => setReportModal({ open: true, tab })}
         />
 
         {toast && (

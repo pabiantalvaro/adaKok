@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from './Icon';
 
 export default function ProfileModal({
   open,
@@ -45,7 +46,7 @@ export default function ProfileModal({
             aria-label="Close settings"
             className="w-8 h-8 rounded-full bg-[#F5F5F5] text-[#532F0E] flex items-center justify-center cursor-pointer hover:bg-[#EAEAEA]"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 

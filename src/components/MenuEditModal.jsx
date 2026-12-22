@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MENU_CATEGORIES, computeMaxPortions, formatRupiah } from '../data/inventory';
+import { computeMenuMargin } from '../utils/poEngine';
+import { Icon } from './Icon';
 
 export default function MenuEditModal({
   menu,
@@ -123,7 +125,7 @@ export default function MenuEditModal({
             aria-label="Close"
             className="w-8 h-8 rounded-full bg-[#FAF4EE] dark:bg-[#332721] text-[#532F0E] dark:text-[#FBF1E8] flex items-center justify-center cursor-pointer"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 
@@ -263,10 +265,10 @@ export default function MenuEditModal({
                   <button
                     type="button"
                     onClick={() => removeRecipeRow(idx)}
-                    className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#332721] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 text-[12px] cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#332721] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 flex items-center justify-center cursor-pointer"
                     aria-label="Remove ingredient"
                   >
-                    ✕
+                    <Icon name="close" size={12} />
                   </button>
                 )}
               </div>
@@ -278,6 +280,44 @@ export default function MenuEditModal({
             </p>
           )}
         </div>
+
+        {/* Margin Guard Summary (Owner only) */}
+        {isOwner && (() => {
+          const mg = computeMenuMargin(
+            { price: Number(price) || 0, recipe: previewRecipe },
+            allItems
+          );
+          return (
+            <div
+              className={`rounded-[16px] border px-4 py-3 text-[13px] tabular-nums flex flex-wrap items-center justify-between gap-2 ${
+                mg.lowMargin
+                  ? 'bg-[#F96666]/10 border-[#F96666]/30 text-[#9b1c1c] dark:text-[#FF9E9E]'
+                  : 'bg-[#FAF4EE] dark:bg-[#16110E] border-[#EFE6DE] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8]'
+              }`}
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider opacity-75">
+                  Margin Guard · Komisi GoFood {mg.commissionPct}%
+                </p>
+                <p className="font-bold">HPP BOM: {formatRupiah(mg.hpp)}</p>
+              </div>
+              <div className="text-right">
+                <p>
+                  Dine-in: <b>{mg.dineInPct}%</b> ({formatRupiah(mg.dineInProfit)})
+                </p>
+                <p>
+                  GoFood: <b>{mg.gofoodPct}%</b> ({formatRupiah(mg.gofoodProfit)})
+                  {mg.lowMargin && (
+                    <span className="inline-flex items-center gap-1 ml-1 font-bold">
+                      <Icon name="alert" size={13} />
+                      <span>Tipis</span>
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-2.5 pt-2">

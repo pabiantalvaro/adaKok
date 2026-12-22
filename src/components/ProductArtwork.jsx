@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 const PRODUCT_IMAGES = {
   'rich-milk': { src: '/stocks/diamond rich-milk.png', alt: 'Diamond Rich Milk' },
@@ -12,13 +12,19 @@ const PRODUCT_IMAGES = {
 
 export default function ProductArtwork({ type }) {
   const image = PRODUCT_IMAGES[type];
+  const [failed, setFailed] = useState(false);
 
-  if (image) {
+  useEffect(() => {
+    setFailed(false);
+  }, [type]);
+
+  if (image && !failed) {
     return (
       <img
-        src={image.src}
+        src={encodeURI(image.src)}
         alt={image.alt}
         draggable={false}
+        onError={() => setFailed(true)}
         className="w-full h-full object-contain object-bottom drop-shadow-md select-none"
       />
     );

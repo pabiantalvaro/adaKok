@@ -2,7 +2,15 @@ import React, { useEffect, useState } from 'react';
 
 const ANDBREW_LOGO = '/andbrew coffee logo.png';
 
-export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
+export default function AccountPage({
+  brand,
+  onSaveBrand,
+  role,
+  onRoleChange,
+  account = null,
+  onSignOut = null,
+  onShowToast,
+}) {
   const [form, setForm] = useState(brand);
 
   useEffect(() => {
@@ -30,7 +38,7 @@ export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
   }
 
   return (
-    <section className="flex flex-col gap-8 max-w-[820px]">
+    <section className="flex flex-col gap-6 w-full">
       <div>
         <h2 className="text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
           Account
@@ -41,26 +49,121 @@ export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
         </p>
       </div>
 
-      {/* Live Brand Preview Card */}
-      <div className="rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-8 flex flex-wrap items-center gap-5 text-white card-elevated">
-        <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
-          <img
-            src={ANDBREW_LOGO}
-            alt={form.brandName}
-            className="w-full h-full object-contain rounded-full"
-          />
-        </div>
-        <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-white/25 mb-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-300" />
-            {form.businessType || 'Kafe & Bakery'} · Powered by AdaKok
+      {/* Top Row: Live Brand Preview + Signed-in User Account */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Live Brand Preview Card */}
+        <div className="lg:col-span-7 h-full rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-8 flex flex-wrap items-center gap-5 text-white card-elevated">
+          <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+            <img
+              src={ANDBREW_LOGO}
+              alt={form.brandName}
+              className="w-full h-full object-contain rounded-full"
+            />
           </div>
-          <h3 className="text-[32px] font-bold leading-tight truncate">{form.brandName}</h3>
-          <p className="text-[16px] text-white/90">
-            {form.outletName} · {form.city}
-          </p>
-          {form.tagline && <p className="text-[14px] text-white/80 mt-1 italic">{form.tagline}</p>}
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2.5 py-0.5 rounded-full bg-white/25 mb-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-300" />
+              {form.businessType || 'Kafe & Bakery'} · Powered by AdaKok
+            </div>
+            <h3 className="text-[32px] font-bold leading-tight truncate">{form.brandName}</h3>
+            <p className="text-[16px] text-white/90">
+              {form.outletName} · {form.city}
+            </p>
+            {form.tagline && <p className="text-[14px] text-white/80 mt-1 italic">{form.tagline}</p>}
+          </div>
         </div>
+
+        {/* Signed-in User Account Card */}
+        {(() => {
+          const displayName =
+            account?.profile?.displayName || account?.user?.displayName || 'AdaKok User';
+          const email = account?.user?.email || 'Mode lokal (belum login)';
+          const initials = displayName
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((s) => s[0].toUpperCase())
+            .join('') || 'AK';
+          const photoURL = account?.profile?.photoURL || account?.user?.photoURL || null;
+
+          return (
+            <div className="lg:col-span-5 h-full rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-6 sm:p-7 flex flex-col justify-between gap-5 card-elevated">
+              <div className="flex items-center gap-4 min-w-0">
+                {photoURL ? (
+                  <img
+                    src={photoURL}
+                    alt={displayName}
+                    className="w-14 h-14 rounded-full object-cover border border-[#EFE6DE] dark:border-[#3E3129] shrink-0"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="profile-btn-bg w-14 h-14 rounded-full border border-[#F9AD66]/60 flex items-center justify-center shrink-0">
+                    <span className="text-[20px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
+                      {initials}
+                    </span>
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-wider font-bold text-[#F96666]">
+                    Signed-in User Account
+                  </p>
+                  <h3 className="text-[22px] font-bold text-[#23150C] dark:text-[#FBF1E8] leading-tight truncate">
+                    {displayName}
+                  </h3>
+                  <p className="text-[14px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 truncate">
+                    {email}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFE6DE] dark:border-[#3E3129]">
+                {onRoleChange && (
+                  <div className="inline-flex bg-[#F5F5F5] dark:bg-[#1A1410] p-1 rounded-[14px] border border-[#E7E2E2] dark:border-[#3E3129]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRoleChange('owner');
+                        onShowToast('Switched to Pemilik (full access)');
+                      }}
+                      className={`px-3.5 py-1.5 rounded-[10px] text-[13px] font-bold cursor-pointer transition-colors ${
+                        isOwner
+                          ? 'bg-[#F96666] text-white'
+                          : 'text-[#532F0E]/75 dark:text-[#F2DEC9]/75 hover:text-[#532F0E] dark:hover:text-[#FBF1E8]'
+                      }`}
+                    >
+                      Pemilik
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRoleChange('staff');
+                        onShowToast('Switched to Karyawan (operational only)');
+                      }}
+                      className={`px-3.5 py-1.5 rounded-[10px] text-[13px] font-bold cursor-pointer transition-colors ${
+                        !isOwner
+                          ? 'bg-[#F96666] text-white'
+                          : 'text-[#532F0E]/75 dark:text-[#F2DEC9]/75 hover:text-[#532F0E] dark:hover:text-[#FBF1E8]'
+                      }`}
+                    >
+                      Karyawan
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onSignOut) onSignOut();
+                    else onShowToast('Signed out (demo session)');
+                  }}
+                  className="h-[40px] px-5 rounded-[120px] bg-white dark:bg-[#332721] border border-[#D2CCCC] dark:border-[#4B3B31] text-[#532F0E] dark:text-[#FBF1E8] text-[14px] font-bold cursor-pointer hover:border-[#F96666] hover:text-[#F96666] transition-colors"
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Brand / Profile Editor Form */}
@@ -79,7 +182,7 @@ export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Field
             label="Brand Name"
             value={form.brandName}
@@ -148,7 +251,10 @@ export default function AccountPage({ brand, onSaveBrand, role, onShowToast }) {
           </button>
           <button
             type="button"
-            onClick={() => onShowToast('Signed out (demo session)')}
+            onClick={() => {
+              if (onSignOut) onSignOut();
+              else onShowToast('Signed out (demo session)');
+            }}
             className="h-[46px] px-6 rounded-[120px] bg-white dark:bg-[#332721] border border-[#D2CCCC] dark:border-[#4B3B31] text-[#532F0E] dark:text-[#FBF1E8] text-[16px] cursor-pointer hover:border-[#F96666] transition-colors"
           >
             Sign out

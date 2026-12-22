@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { MENU_CATEGORIES } from '../data/inventory';
+import { MENU_CATEGORIES, formatRupiah } from '../data/inventory';
+import { computeMenuMargin } from '../utils/poEngine';
+import { Icon } from './Icon';
 
 export default function AddItemModal({
   mode,
@@ -8,14 +10,17 @@ export default function AddItemModal({
   allItems = [],
   onAddStock,
   onAddMenu,
+  onCreateCategory,
 }) {
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [categoryId, setCategoryId] = useState(categories[0]?.id || 'dairy');
+  const [newCategoryTitle, setNewCategoryTitle] = useState('');
   const [quantity, setQuantity] = useState('4');
   const [unit, setUnit] = useState('kg');
   const [supplier, setSupplier] = useState('');
   const [unitCost, setUnitCost] = useState('25000');
+  const [expiryDays, setExpiryDays] = useState('14');
 
   const [menuCategory, setMenuCategory] = useState(MENU_CATEGORIES[0]);
   const [price, setPrice] = useState('32000');
@@ -48,7 +53,13 @@ export default function AddItemModal({
     if (!name.trim()) return;
 
     if (mode === 'stocks') {
-      onAddStock(categoryId, {
+      let targetCatId = categoryId;
+      if (categoryId === '__new__') {
+        const title = newCategoryTitle.trim() || 'Custom';
+        targetCatId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `cat-${Date.now()}`;
+        onCreateCategory?.(targetCatId, title);
+      }
+      onAddStock(targetCatId, {
         id: `stock-${Date.now()}`,
         name: name.trim(),
         brand: brand.trim() || 'House Brand',
@@ -56,10 +67,11 @@ export default function AddItemModal({
         unit: unit.trim() || 'pcs',
         lowThreshold: 2,
         warnThreshold: 4,
+        expiryDays: Math.max(1, Number(expiryDays) || 14),
         artwork:
-          categoryId === 'matcha'
+          targetCatId === 'matcha'
             ? 'matcha'
-            : categoryId === 'beverage-stuff'
+            : targetCatId === 'beverage-stuff'
             ? 'syrup'
             : 'eggs',
         supplier: supplier.trim() || 'Preferred Supplier',
@@ -111,7 +123,7 @@ export default function AddItemModal({
             aria-label="Close"
             className="w-8 h-8 rounded-full bg-[#F5F5F5] dark:bg-[#332721] text-[#532F0E] dark:text-[#FBF1E8] flex items-center justify-center cursor-pointer"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 
@@ -140,10 +152,20 @@ export default function AddItemModal({
                       {c.title}
                     </option>
                   ))}
+                  <option value="__new__">+ Buat Kategori Baru...</option>
                 </select>
               </label>
               <Input label="Brand" value={brand} onChange={setBrand} placeholder="e.g. Anchor" />
             </div>
+            {categoryId === '__new__' && (
+              <Input
+                label="Nama Kategori Baru"
+                value={newCategoryTitle}
+                onChange={setNewCategoryTitle}
+                placeholder="e.g. Packaging / Topping"
+                required
+              />
+            )}
             <div className="grid grid-cols-2 gap-3">
               <Input label="Quantity" type="number" value={quantity} onChange={setQuantity} />
               <Input label="Unit" value={unit} onChange={setUnit} placeholder="kg / L / pcs" />
@@ -152,6 +174,13 @@ export default function AddItemModal({
               <Input label="Supplier" value={supplier} onChange={setSupplier} placeholder="Supplier name" />
               <Input label="Unit Cost (Rp)" type="number" value={unitCost} onChange={setUnitCost} />
             </div>
+            <Input
+              label="Masa Simpan FEFO (hari)"
+              type="number"
+              value={expiryDays}
+              onChange={setExpiryDays}
+              placeholder="14"
+            />
           </>
         ) : (
           <>
@@ -229,10 +258,10 @@ export default function AddItemModal({
                     <button
                       type="button"
                       onClick={() => removeRecipeRow(idx)}
-                      className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#332721] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 text-[12px] cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-[#F5F5F5] dark:bg-[#332721] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 flex items-center justify-center cursor-pointer"
                       aria-label="Remove ingredient"
                     >
-                      ✕
+                      <Icon name="close" size={12} />
                     </button>
                   </div>
                 );
@@ -243,6 +272,30 @@ export default function AddItemModal({
                 </p>
               )}
             </div>
+
+            {(() => {
+              const previewRecipe = recipe
+                .filter((r) => r.stockId && Number(r.qty) > 0)
+                .map((r) => ({ stockId: r.stockId, qty: Number(r.qty) }));
+              const mg = computeMenuMargin(
+                { price: Number(price) || 0, recipe: previewRecipe },
+                allItems
+              );
+              return (
+                <div className="rounded-[14px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#EFE6DE] dark:border-[#3A2E26] px-3.5 py-2.5 text-[12px] tabular-nums flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[#532F0E]/80 dark:text-[#F2DEC9]/80">
+                    <b>Margin Guard:</b> HPP {formatRupiah(mg.hpp)}
+                  </span>
+                  <span className="font-bold text-[#532F0E] dark:text-[#FBF1E8]">
+                    Dine-in {mg.dineInPct}% ·{' '}
+                    <span className={`inline-flex items-center gap-1 ${mg.lowMargin ? 'text-[#F96666]' : 'text-[#1F8A5B] dark:text-emerald-400'}`}>
+                      <span>GoFood {mg.gofoodPct}%</span>
+                      {mg.lowMargin && <Icon name="alert" size={13} />}
+                    </span>
+                  </span>
+                </div>
+              );
+            })()}
           </>
         )}
 

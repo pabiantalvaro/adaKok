@@ -7,6 +7,7 @@ const TABS = [
   { id: 'menus', label: 'menus' },
   { id: 'request', label: 'request' },
   { id: 'sheets', label: 'sheets' },
+  { id: 'insights', label: 'insights' },
 ];
 
 export default function Header({
@@ -15,7 +16,16 @@ export default function Header({
   requestCount,
   onAddClick,
   isOwner,
+  account = null,
+  theme = 'light',
+  onToggleTheme,
+  onOpenPalette,
 }) {
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -58,7 +68,7 @@ export default function Header({
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
-              className={`relative h-[48px] px-4 sm:px-6 py-3 rounded-[120px] flex items-center justify-center text-[18px] sm:text-[22px] leading-none transition-all duration-200 cursor-pointer ${
+              className={`relative h-[46px] px-3 sm:px-5 py-2.5 rounded-[120px] flex items-center justify-center text-[15px] sm:text-[19px] leading-none transition-all duration-200 cursor-pointer ${
                 isActive
                   ? 'bg-[#F96666] text-white font-bold'
                   : 'text-[#532F0E] dark:text-[#F2DEC9] font-light opacity-85 hover:opacity-100'
@@ -75,8 +85,23 @@ export default function Header({
         })}
       </nav>
 
-      {/* Right: Pencil (Add) + Profile Avatar Pop-up */}
-      <div className="flex-1 flex items-center justify-end gap-2.5">
+      {/* Right: Search/Ctrl K + Pencil (Add) + Theme + Profile Avatar Pop-up */}
+      <div className="flex-1 flex items-center justify-end gap-2">
+        {onOpenPalette && (
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            title="AdaKok Spotlight (Ctrl+K)"
+            aria-label="Open command palette"
+            className="hidden sm:flex h-[44px] px-3.5 rounded-[120px] border bg-[#F5F5F5] dark:bg-[#2A211C] border-[#D2CCCC] dark:border-[#3E3129] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666] items-center gap-2 cursor-pointer transition-all active:scale-95 text-[12px] font-bold"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <kbd className="text-[11px] font-bold opacity-75">Ctrl K</kbd>
+          </button>
+        )}
         {showPencil && (
           <button
             type="button"
@@ -99,6 +124,34 @@ export default function Header({
               <path d="M12 20h9" />
               <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
             </svg>
+          </button>
+        )}
+
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={isDark ? 'Switch to Light mode' : 'Switch to Dark mode'}
+            aria-label={isDark ? 'Switch to Light mode' : 'Switch to Dark mode'}
+            className="w-[44px] h-[44px] rounded-[120px] border bg-[#F5F5F5] dark:bg-[#2A211C] border-[#D2CCCC] dark:border-[#3E3129] text-[#532F0E] dark:text-[#FBF1E8] hover:border-[#F96666] flex items-center justify-center cursor-pointer transition-all active:scale-95"
+          >
+            {isDark ? (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
           </button>
         )}
 
@@ -129,7 +182,17 @@ export default function Header({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2.5 w-[188px] rounded-[20px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3E3129] shadow-xl p-1.5 z-50">
+            <div className="absolute right-0 mt-2.5 w-[216px] rounded-[20px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3E3129] shadow-xl p-1.5 z-50">
+              {account?.user && (
+                <div className="px-3 py-2 border-b border-[#EFE6DE] dark:border-[#3E3129] mb-1">
+                  <p className="text-[13px] font-bold text-[#23150C] dark:text-[#FBF1E8] truncate">
+                    {account.profile?.displayName || account.user.displayName || 'AdaKok User'}
+                  </p>
+                  <p className="text-[11px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 truncate">
+                    {account.user.email}
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -163,6 +226,21 @@ export default function Header({
               >
                 Settings
               </button>
+              {account?.user && (
+                <>
+                  <div className="border-t border-[#EFE6DE] dark:border-[#3E3129] my-1" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      account.signOut();
+                    }}
+                    className="w-full text-left px-3 py-2 rounded-[14px] text-[14px] font-bold text-[#F96666] hover:bg-[#F96666]/10 cursor-pointer transition-colors"
+                  >
+                    Sign out
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

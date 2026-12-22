@@ -1,6 +1,7 @@
 import React from 'react';
 import ProductArtwork from './ProductArtwork';
 import { formatQty, getStockLevel } from '../data/inventory';
+import { getEffectiveExpiryDays } from '../utils/poEngine';
 
 const CARD_STYLES = {
   critical: {
@@ -27,6 +28,8 @@ export default function StockCard({ item, cardWidth = 320, onSelect }) {
   const level = getStockLevel(item);
   const styles = CARD_STYLES[level];
   const isWide = cardWidth >= 380;
+  const expiryDays = getEffectiveExpiryDays(item);
+  const showFefoBadge = (item.quantity || 0) > 0 && expiryDays <= 4;
 
   return (
     <button
@@ -51,6 +54,11 @@ export default function StockCard({ item, cardWidth = 320, onSelect }) {
 
       {/* Text Content on the left */}
       <div className="absolute bottom-0 left-0 h-[144px] px-6 py-5 flex flex-col justify-start z-10 pointer-events-none max-w-[60%]">
+        {showFefoBadge && (
+          <span className="self-start mb-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8C465] text-[#532F0E] shadow-sm">
+            FEFO · {expiryDays}d
+          </span>
+        )}
         <h3
           className={`font-bold leading-[1.08] whitespace-pre-line text-[22px] ${styles.title}`}
         >

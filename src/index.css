@@ -3,7 +3,7 @@
 
 @theme {
   --font-serif: "Averia Serif Libre", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
   --color-coral: #F96666;
   --color-peach: #F9AD66;
   --color-amber-warn: #F7C363;
@@ -15,7 +15,7 @@
 @layer base {
   html,
   body {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
     background-color: #FFFAF5;
     color: #23150C;
     margin: 0;
@@ -77,4 +77,46 @@
     #F96666 0 3px,
     rgba(249, 173, 102, 0.25) 3px 8px
   );
+}
+
+/* ---------- Login page ---------- */
+@keyframes adakok-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-12px) rotate(var(--r, 0deg)); }
+}
+@keyframes adakok-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes adakok-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, -30px) scale(1.08); }
+}
+.login-float { animation: adakok-float 6s ease-in-out infinite; }
+.login-fade-up { animation: adakok-fade-up 0.6s ease-out both; }
+.login-blob { animation: adakok-blob 12s ease-in-out infinite; }
+.login-hero-bg {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,0.25) 0%, transparent 40%),
+    linear-gradient(145deg, #F96666 0%, #F98A66 45%, #F9AD66 100%);
+}
+.login-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ---------- Custom select chevron ---------- */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23532F0E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px 14px;
+  padding-right: 2.5rem !important;
+}
+html.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23F2DEC9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
