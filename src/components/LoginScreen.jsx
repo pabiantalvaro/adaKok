@@ -195,9 +195,14 @@ export default function LoginScreen({ onSignIn, onSignUp, onGoogle }) {
       </aside>
 
       {/* ---------- Form ---------- */}
-      <main className="flex-1 flex items-center justify-center px-2 sm:px-8 py-10">
+      <main className="flex-1 flex items-center justify-center px-2 sm:px-8 pt-12 pb-8 lg:py-10">
         <div className="w-full max-w-[420px] login-fade-up" style={{ animationDelay: '0.1s' }}>
-          <h1 className="adakok-wordmark font-display lg:hidden text-[52px] font-bold leading-none text-center mb-8">AdaKok</h1>
+          <div className="lg:hidden login-hero-bg rounded-[26px] p-5 mb-6 text-white shadow-lg shadow-[#F96666]/20">
+            <h1 className="font-display text-[36px] font-bold leading-none">AdaKok</h1>
+            <p className="mt-2 text-[14px] text-white/90 leading-snug">
+              Stok aman, kas tetap tenang — pantau bahan baku, buffer GoFood, &amp; PO WhatsApp dari HP atau laptop.
+            </p>
+          </div>
 
           <p className="text-[14px] font-bold uppercase tracking-[0.18em] text-[#F96666]">
             {isSignUp ? 'Buat akun baru' : 'Selamat datang kembali'}

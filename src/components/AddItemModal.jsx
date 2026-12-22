@@ -105,13 +105,13 @@ export default function AddItemModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3E3129] rounded-[28px] w-full max-w-[480px] p-6 shadow-2xl flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
+        className="bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3E3129] rounded-t-[28px] sm:rounded-[28px] w-full max-w-[480px] p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl flex flex-col gap-4 max-h-[88dvh] sm:max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between">
           <h3 className="font-display text-[26px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">

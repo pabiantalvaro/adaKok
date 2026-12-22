@@ -48,18 +48,18 @@ export default function SettingsPage({
   return (
     <section className="flex flex-col gap-8 w-full">
       <div>
-        <h2 className="text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
+        <h2 className="text-[32px] sm:text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
           Settings
         </h2>
-        <p className="text-[18px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-2">
+        <p className="text-[15px] sm:text-[18px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-2">
           Appearance, RBAC policies, integrations, and interactive demo controls for AdaKok.
         </p>
       </div>
 
       {/* Appearances */}
-      <div className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-7 flex flex-col gap-4">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-5 sm:p-7 flex flex-col gap-4">
         <div>
-          <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">Appearances</h3>
+          <h3 className="text-[20px] sm:text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">Appearances</h3>
           <p className="text-[15px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5">
             Choose how AdaKok looks. Dark mode is tuned for warm espresso contrast.
           </p>
@@ -90,7 +90,7 @@ export default function SettingsPage({
       </div>
 
       {/* Policy, RBAC & Integrations */}
-      <div className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-7 flex flex-col gap-6">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-5 sm:p-7 flex flex-col gap-5 sm:gap-6">
         <div>
           <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
             Policy & Access (RBAC)
@@ -201,7 +201,7 @@ export default function SettingsPage({
       </div>
 
       {/* Demo Settings */}
-      <div className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-7 flex flex-col gap-5">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-5 sm:p-7 flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
@@ -390,9 +390,9 @@ export default function SettingsPage({
       </div>
 
       {/* Activity History (moved from Menus) */}
-      <div className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-7 flex flex-col gap-4">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-5 sm:p-7 flex flex-col gap-4">
         <div>
-          <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
+          <h3 className="text-[20px] sm:text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">
             Activity History
           </h3>
           <p className="text-[14px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5">

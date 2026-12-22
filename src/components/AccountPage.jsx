@@ -40,10 +40,10 @@ export default function AccountPage({
   return (
     <section className="flex flex-col gap-6 w-full">
       <div>
-        <h2 className="text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
+        <h2 className="text-[32px] sm:text-[48px] font-bold leading-none text-black dark:text-[#FBF1E8]">
           Account
         </h2>
-        <p className="text-[18px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-2">
+        <p className="text-[15px] sm:text-[18px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-2">
           Manage your outlet identity connected to the <span className="font-bold">AdaKok</span>{' '}
           platform.
         </p>
@@ -52,7 +52,7 @@ export default function AccountPage({
       {/* Top Row: Live Brand Preview + Signed-in User Account */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Live Brand Preview Card */}
-        <div className="lg:col-span-7 h-full rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-6 sm:p-8 flex flex-wrap items-center gap-5 text-white card-elevated">
+        <div className="lg:col-span-7 h-full rounded-[24px] sm:rounded-[28px] bg-gradient-to-r from-[#F96666] to-[#F9AD66] p-5 sm:p-8 flex flex-wrap items-center gap-4 sm:gap-5 text-white card-elevated">
           <div className="w-20 h-20 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0 overflow-hidden">
             <img
               src={ANDBREW_LOGO}
@@ -65,7 +65,7 @@ export default function AccountPage({
               <span className="w-2 h-2 rounded-full bg-emerald-300" />
               {form.businessType || 'Kafe & Bakery'} · Powered by AdaKok
             </div>
-            <h3 className="text-[32px] font-bold leading-tight truncate">{form.brandName}</h3>
+            <h3 className="text-[24px] sm:text-[32px] font-bold leading-tight truncate">{form.brandName}</h3>
             <p className="text-[16px] text-white/90">
               {form.outletName} · {form.city}
             </p>
@@ -87,7 +87,7 @@ export default function AccountPage({
           const photoURL = account?.profile?.photoURL || account?.user?.photoURL || null;
 
           return (
-            <div className="lg:col-span-5 h-full rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-6 sm:p-7 flex flex-col justify-between gap-5 card-elevated">
+            <div className="lg:col-span-5 h-full rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-5 sm:p-7 flex flex-col justify-between gap-5 card-elevated">
               <div className="flex items-center gap-4 min-w-0">
                 {photoURL ? (
                   <img
@@ -169,7 +169,7 @@ export default function AccountPage({
       {/* Brand / Profile Editor Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-6 sm:p-8 flex flex-col gap-5"
+        className="rounded-[24px] sm:rounded-[28px] bg-[#F5F5F5] dark:bg-[#261D18] border border-[#EFECEC] dark:border-[#3E3129] p-5 sm:p-8 flex flex-col gap-5"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-[24px] font-bold text-[#532F0E] dark:text-[#FBF1E8]">

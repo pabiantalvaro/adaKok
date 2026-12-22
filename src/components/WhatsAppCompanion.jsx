@@ -179,7 +179,7 @@ export default function WhatsAppCompanion({
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-5 z-40 w-[calc(100vw-2.5rem)] max-w-[390px] h-[540px] max-h-[78vh] rounded-[26px] bg-[#FAF4EE] dark:bg-[#18120E] border border-[#E6DCD3] dark:border-[#3A2E26] shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed inset-x-3 bottom-[130px] md:inset-x-auto md:bottom-20 md:right-5 z-50 md:w-[390px] h-[min(520px,calc(100dvh-150px))] md:h-[540px] md:max-h-[78vh] rounded-[26px] bg-[#FAF4EE] dark:bg-[#18120E] border border-[#E6DCD3] dark:border-[#3A2E26] shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="bg-[#1F8A5B] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
             <div className="min-w-0">
@@ -315,7 +315,7 @@ export default function WhatsAppCompanion({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={listening ? 'Mendengarkan…' : 'Ketik / bicara order…'}
-              className="flex-1 min-w-0 h-[40px] px-3.5 rounded-full bg-[#F5F5F5] dark:bg-[#16110E] text-[13px] text-[#23150C] dark:text-[#FBF1E8] focus:outline-none focus:ring-2 focus:ring-[#1F8A5B]/40"
+              className="flex-1 min-w-0 h-[40px] px-3.5 rounded-full bg-[#F5F5F5] dark:bg-[#16110E] text-[16px] sm:text-[13px] text-[#23150C] dark:text-[#FBF1E8] focus:outline-none focus:ring-2 focus:ring-[#1F8A5B]/40"
             />
             <button
               type="submit"
@@ -331,13 +331,13 @@ export default function WhatsAppCompanion({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-40 h-[52px] px-4 rounded-full bg-[#1F8A5B] hover:bg-[#18734B] text-white font-bold shadow-xl flex items-center gap-2.5 cursor-pointer transition-transform active:scale-95"
+        className="fixed bottom-[76px] md:bottom-5 right-3.5 md:right-5 z-40 h-[46px] md:h-[52px] px-3.5 md:px-4 rounded-full bg-[#1F8A5B] hover:bg-[#18734B] text-white font-bold shadow-xl flex items-center gap-2 md:gap-2.5 cursor-pointer transition-transform active:scale-95"
         aria-label="Buka WhatsApp Companion"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12.04 2a9.94 9.94 0 0 0-8.52 15.07L2 22l5.08-1.48A9.95 9.95 0 1 0 12.04 2Zm0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.01.88.8-2.94-.2-.31a8.22 8.22 0 1 1 6.89 3.69Zm4.51-6.16c-.25-.12-1.46-.72-1.69-.8s-.39-.12-.55.12-.64.8-.78.97-.29.18-.54.06a6.72 6.72 0 0 1-1.98-1.22 7.45 7.45 0 0 1-1.37-1.71c-.14-.25 0-.38.11-.5s.25-.29.37-.43a1.7 1.7 0 0 0 .25-.41.46.46 0 0 0-.02-.43c-.06-.12-.55-1.33-.76-1.82s-.4-.41-.55-.42h-.47a.9.9 0 0 0-.66.31 2.75 2.75 0 0 0-.86 2.05 4.78 4.78 0 0 0 1 2.54 10.95 10.95 0 0 0 4.21 3.72 14.2 14.2 0 0 0 1.4.52 3.36 3.36 0 0 0 1.54.1 2.53 2.53 0 0 0 1.66-1.17 2.06 2.06 0 0 0 .14-1.17c-.05-.1-.22-.16-.47-.29Z" />
         </svg>
-        <span className="text-[14px]">WA Companion</span>
+        <span className="text-[13px] sm:hidden">WA</span><span className="hidden sm:inline text-[14px]">WA Companion</span>
         {requests.length > 0 && (
           <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#F96666] text-white text-[11px] font-bold flex items-center justify-center">
             {requests.length}

@@ -206,12 +206,12 @@ export default function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-start justify-center pt-[10vh] p-4"
+      className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-start justify-center pt-[6vh] sm:pt-[10vh] p-3 sm:p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[620px] rounded-[28px] bg-white/95 dark:bg-[#1E1612]/95 border border-[#EFE6DE] dark:border-[#3E3129] shadow-2xl overflow-hidden flex flex-col max-h-[76vh]"
+        className="w-full max-w-[620px] rounded-[24px] sm:rounded-[28px] bg-white/95 dark:bg-[#1E1612]/95 border border-[#EFE6DE] dark:border-[#3E3129] shadow-2xl overflow-hidden flex flex-col max-h-[82dvh] sm:max-h-[76vh]"
       >
         {/* Search header */}
         <div className="flex items-center gap-3 px-5 py-4 border-b border-[#EFE6DE] dark:border-[#3A2E26]">
@@ -237,9 +237,15 @@ export default function CommandPalette({
             placeholder="Cari menu, stok bahan, atau aksi cepat…"
             className="flex-1 bg-transparent text-[16px] text-[#23150C] dark:text-[#FBF1E8] placeholder:text-[#532F0E]/45 dark:placeholder:text-[#F2DEC9]/45 focus:outline-none"
           />
-          <kbd className="px-2 py-0.5 rounded-[8px] bg-[#FAF4EE] dark:bg-[#2B211B] border border-[#E5DAD0] dark:border-[#3E3129] text-[11px] font-bold text-[#532F0E]/70 dark:text-[#F2DEC9]/70">
-            Esc
-          </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup pencarian"
+            className="px-2.5 py-1 rounded-[10px] bg-[#FAF4EE] dark:bg-[#2B211B] border border-[#E5DAD0] dark:border-[#3E3129] text-[11px] font-bold text-[#532F0E]/80 dark:text-[#F2DEC9]/80 cursor-pointer hover:border-[#F96666] inline-flex items-center gap-1 shrink-0"
+          >
+            <span className="hidden sm:inline">Esc</span>
+            <Icon name="close" size={13} className="sm:hidden" />
+          </button>
         </div>
 
         {/* Results */}

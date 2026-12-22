@@ -111,7 +111,7 @@ export default function QuotaPanel({
       {/* Header + 3-View Switcher */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
+          <h2 className="font-display text-[28px] sm:text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
             Menus
           </h2>
           <p className="text-[15px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1 max-w-[640px]">
@@ -146,7 +146,7 @@ export default function QuotaPanel({
       {/* Search, Filter & Sort Toolbar */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
             <input
               type="search"
               value={search}
@@ -185,13 +185,13 @@ export default function QuotaPanel({
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex sm:flex-wrap items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`h-[34px] px-3.5 rounded-[120px] text-[13px] font-bold cursor-pointer transition-colors ${
+              className={`h-[34px] px-3.5 rounded-[120px] text-[13px] font-bold cursor-pointer transition-colors shrink-0 active:scale-95 ${
                 selectedCategory === cat
                   ? 'bg-[#532F0E] dark:bg-[#F9AD66] text-white dark:text-[#16110E]'
                   : 'bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666]'
@@ -457,7 +457,7 @@ export default function QuotaPanel({
                     type="button"
                     disabled={onlineAvail === 0}
                     onClick={() => onSimulateOrder(m.id, 'gofood')}
-                    className="px-3.5 py-1.5 rounded-[120px] bg-[#F96666] text-white text-[13px] font-bold cursor-pointer hover:bg-[#f05252] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="px-3.5 py-2 sm:py-1.5 rounded-[120px] bg-[#F96666] text-white text-[13px] font-bold cursor-pointer hover:bg-[#f05252] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     Simulasi GoFood
                   </button>
@@ -465,14 +465,14 @@ export default function QuotaPanel({
                     type="button"
                     disabled={m.portions === 0}
                     onClick={() => onSimulateOrder(m.id, 'dinein')}
-                    className="px-3.5 py-1.5 rounded-[120px] bg-[#FAF4EE] dark:bg-[#2B211B] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="px-3.5 py-2 sm:py-1.5 rounded-[120px] bg-[#FAF4EE] dark:bg-[#2B211B] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                   >
                     Jual dine-in
                   </button>
                   <button
                     type="button"
                     onClick={() => onSimulateOrder(m.id, 'release')}
-                    className="px-3.5 py-1.5 rounded-[120px] bg-[#F9AD66]/25 dark:bg-[#F9AD66]/15 text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:bg-[#F9AD66]/45 transition-colors"
+                    className="px-3.5 py-2 sm:py-1.5 rounded-[120px] bg-[#F9AD66]/25 dark:bg-[#F9AD66]/15 text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:bg-[#F9AD66]/45 active:scale-95 transition-all"
                   >
                     Lepas kuota
                   </button>
@@ -485,7 +485,58 @@ export default function QuotaPanel({
 
       {/* VIEW 2: LIST (Clean Readable Table) */}
       {menus.length > 0 && viewMode === 'list' && (
-        <div className="rounded-[24px] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-x-auto bg-white dark:bg-[#201813] card-elevated">
+        <>
+        <div className="md:hidden flex flex-col gap-3">
+          {visibleMenus.map((m) => {
+            const accent = getAccent(m.category);
+            const onlineAvail = onlineEnabled
+              ? Math.max(0, Math.min(m.portions - m.buffer, m.onlineQuota))
+              : 0;
+            const listAutoPaused = onlineEnabled && m.portions > 0 && onlineAvail === 0;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => onSelectMenu?.(m)}
+                className="w-full text-left rounded-[20px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 card-elevated flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {getMenuImage(m) && !failedImages[m.id] && (
+                    <img
+                      src={getMenuImage(m)}
+                      alt={m.name}
+                      onError={() => markImageFailed(m.id)}
+                      className="w-12 h-12 rounded-[12px] object-cover border border-[#EFE6DE] dark:border-[#3A2E26] shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8] truncate">
+                      {m.name}
+                    </p>
+                    <p className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 tabular-nums">
+                      {formatRupiah(m.price || 0)} · {m.portions} porsi (buf {m.buffer})
+                    </p>
+                    <span className={`inline-block mt-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${accent.pill}`}>
+                      {m.category}
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                    m.portions === 0
+                      ? 'bg-[#F96666] text-white'
+                      : !onlineEnabled || listAutoPaused
+                      ? 'bg-[#F96666]/15 text-[#F96666] dark:bg-[#F96666]/25 dark:text-[#FF9E9E]'
+                      : 'bg-[#F9AD66]/25 text-[#532F0E] dark:text-[#FBF1E8]'
+                  }`}
+                >
+                  {m.portions === 0 ? 'Habis' : !onlineEnabled ? 'Paused' : listAutoPaused ? 'Buffer' : `${onlineAvail} left`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="hidden md:block rounded-[24px] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-x-auto bg-white dark:bg-[#201813] card-elevated">
           <table className="w-full text-left border-collapse min-w-[780px]">
             <thead className="bg-[#FAF4EE] dark:bg-[#2A201A] text-[#532F0E] dark:text-[#FBF1E8]">
               <tr>
@@ -578,6 +629,7 @@ export default function QuotaPanel({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {/* VIEW 3: GALLERY (StockCard-style showcase — NO ingredients or portions) */}

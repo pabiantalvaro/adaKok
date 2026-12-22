@@ -496,34 +496,34 @@ export default function App({ account = null }) {
           onOpenPalette={() => setPaletteOpen(true)}
         />
 
-        <main className="flex-1 px-6 sm:px-10 pb-14 pt-3 flex flex-col gap-7">
+        <main className="flex-1 px-4 sm:px-6 md:px-10 pb-28 md:pb-14 pt-2 md:pt-3 flex flex-col gap-5 md:gap-7">
           {activeTab === 'stocks' && (
             <>
               {/* Compact Operational Snapshot + Hourly Pulse */}
-              <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-5 py-4 card-elevated">
-                  <p className="text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
+              <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-3.5 py-3.5 sm:px-5 sm:py-4 card-elevated">
+                  <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
                     Stock Health
                   </p>
-                  <p className="text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1 tabular-nums">
+                  <p className="text-[18px] sm:text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1 tabular-nums break-words">
                     {criticalCount} low · {warningCount} warn
                   </p>
-                  <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5 tabular-nums">
+                  <p className="text-[11px] sm:text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5 tabular-nums">
                     Across {allItems.length} tracked SKUs
                   </p>
                 </div>
 
                 {/* Daily Rhythm Pulse Strip */}
-                <div className="rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-5 py-4 card-elevated flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F9AD66]/80 font-bold">
+                <div className="rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-3.5 py-3.5 sm:px-5 sm:py-4 card-elevated flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F9AD66]/80 font-bold truncate">
                       Daily Pulse
                     </p>
-                    <span className="text-[11px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 tabular-nums">
+                    <span className="text-[10px] sm:text-[11px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 tabular-nums shrink-0">
                       {onlineEnabled ? 'Protected' : 'Paused'}
                     </span>
                   </div>
-                  <div className="flex items-end gap-1.5 h-[36px] mt-2">
+                  <div className="flex items-end gap-1 sm:gap-1.5 h-[34px] sm:h-[36px] mt-2">
                     {HOURLY_PULSE.map((p) => {
                       const totalH = ((p.dineIn + p.online) / maxPulse) * 100;
                       const onlinePct = (p.online / (p.dineIn + p.online)) * 100;
@@ -556,26 +556,26 @@ export default function App({ account = null }) {
                 </div>
 
                 {isOwner ? (
-                  <div className="rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-5 py-4 card-elevated">
-                    <p className="text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
+                  <div className="rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-3.5 py-3.5 sm:px-5 sm:py-4 card-elevated">
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
                       Kas Tersedia
                     </p>
-                    <p className="text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1 tabular-nums">
+                    <p className="text-[18px] sm:text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1 tabular-nums break-words">
                       {formatRupiah(cashAvailable)}
                     </p>
-                    <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5 tabular-nums">
+                    <p className="text-[11px] sm:text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5 tabular-nums">
                       After {formatRupiah(OUTLET_META.dueSoon)} due ≤ H+3
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-5 py-4 card-elevated">
-                    <p className="text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
+                  <div className="rounded-[20px] sm:rounded-[22px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] px-3.5 py-3.5 sm:px-5 sm:py-4 card-elevated">
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[#532F0E]/60 dark:text-[#F2DEC9]/60 font-bold">
                       Role Access
                     </p>
-                    <p className="text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1">
+                    <p className="text-[18px] sm:text-[22px] font-extrabold text-[#23150C] dark:text-[#FBF1E8] leading-tight mt-1">
                       Karyawan
                     </p>
-                    <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5">
+                    <p className="text-[11px] sm:text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 mt-0.5">
                       Cash & margin hidden by RBAC
                     </p>
                   </div>
@@ -584,29 +584,29 @@ export default function App({ account = null }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab('request')}
-                  className="rounded-[22px] bg-[#F96666] px-5 py-4 text-left cursor-pointer hover:bg-[#f05252] transition-colors card-elevated"
+                  className="rounded-[20px] sm:rounded-[22px] bg-[#F96666] px-3.5 py-3.5 sm:px-5 sm:py-4 text-left cursor-pointer hover:bg-[#f05252] active:scale-[0.98] transition-all card-elevated"
                 >
-                  <p className="text-[11px] uppercase tracking-wider text-white/80 font-bold">
+                  <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-white/80 font-bold">
                     Approval Queue
                   </p>
-                  <p className="text-[22px] font-extrabold text-white leading-tight mt-1 tabular-nums">
+                  <p className="text-[18px] sm:text-[22px] font-extrabold text-white leading-tight mt-1 tabular-nums">
                     {requests.length} draft PO
                   </p>
-                  <p className="text-[12px] text-white/85 mt-0.5">
+                  <p className="text-[11px] sm:text-[12px] text-white/85 mt-0.5">
                     Tap to review & send via WA →
                   </p>
                 </button>
               </section>
 
               {/* Stocks Search, Filter & Sort Toolbar */}
-              <section className="flex flex-wrap items-center gap-2.5">
-                <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+              <section className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+                <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
                   <input
                     type="search"
                     value={stockSearch}
                     onChange={(e) => setStockSearch(e.target.value)}
                     placeholder="Search stock, brand, supplier..."
-                    className="w-full h-[40px] pl-9 pr-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[14px] text-[#532F0E] dark:text-[#FBF1E8] focus:outline-none focus:border-[#F96666]"
+                    className="w-full h-[42px] sm:h-[40px] pl-9 pr-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[15px] sm:text-[14px] text-[#532F0E] dark:text-[#FBF1E8] focus:outline-none focus:border-[#F96666]"
                   />
                   <svg
                     className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#532F0E]/45 dark:text-[#F2DEC9]/45 pointer-events-none"
@@ -620,50 +620,56 @@ export default function App({ account = null }) {
                   </svg>
                 </div>
 
-                {['all', 'critical', 'warning', 'normal'].map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setStockStatusFilter(f)}
-                    className={`h-[40px] px-3.5 rounded-[120px] text-[13px] font-bold capitalize cursor-pointer transition-colors ${
-                      stockStatusFilter === f
-                        ? 'bg-[#F96666] text-white'
-                        : 'bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666]'
-                    }`}
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto max-w-full">
+                  {['all', 'critical', 'warning', 'normal'].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setStockStatusFilter(f)}
+                      className={`h-[38px] sm:h-[40px] px-3.5 rounded-[120px] text-[13px] font-bold capitalize cursor-pointer transition-colors shrink-0 active:scale-95 ${
+                        stockStatusFilter === f
+                          ? 'bg-[#F96666] text-white'
+                          : 'bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666]'
+                      }`}
+                    >
+                      {f === 'critical' ? 'Low' : f === 'normal' ? 'OK' : f}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:ml-auto">
+                  <select
+                    value={stockSort}
+                    onChange={(e) => setStockSort(e.target.value)}
+                    aria-label="Sort stocks"
+                    className="h-[38px] sm:h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] flex-1 sm:flex-none min-w-0"
                   >
-                    {f === 'critical' ? 'Low' : f === 'normal' ? 'OK' : f}
-                  </button>
-                ))}
+                    <option value="default">Sort: Category order</option>
+                    <option value="name">Sort: Name (A–Z)</option>
+                    <option value="qty-asc">Sort: Lowest qty</option>
+                    <option value="qty-desc">Sort: Highest qty</option>
+                  </select>
 
-                <select
-                  value={stockSort}
-                  onChange={(e) => setStockSort(e.target.value)}
-                  aria-label="Sort stocks"
-                  className="h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
-                >
-                  <option value="default">Sort: Category order</option>
-                  <option value="name">Sort: Name (A–Z)</option>
-                  <option value="qty-asc">Sort: Lowest qty</option>
-                  <option value="qty-desc">Sort: Highest qty</option>
-                </select>
+                  <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => setScannerModal({ open: true, mode: 'receipt' })}
+                      className="h-[38px] sm:h-[40px] px-3 sm:px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[12px] sm:text-[13px] font-bold cursor-pointer hover:border-[#F96666] active:scale-95 transition-all inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Icon name="scan" size={14} />
+                      <span className="truncate">Scan Nota</span>
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => setScannerModal({ open: true, mode: 'receipt' })}
-                  className="h-[40px] px-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:border-[#F96666] transition-colors inline-flex items-center gap-1.5"
-                >
-                  <Icon name="scan" size={15} />
-                  <span>Scan Nota / CSV</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setReportModal({ open: true, tab: 'morning' })}
-                  className="h-[40px] px-4 rounded-[120px] bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] text-[13px] font-bold cursor-pointer hover:bg-[#F9AD66]/50 transition-colors inline-flex items-center gap-1.5"
-                >
-                  <Icon name="sun" size={15} />
-                  <span>Briefing &amp; Tutup Hari</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => setReportModal({ open: true, tab: 'morning' })}
+                      className="h-[38px] sm:h-[40px] px-3 sm:px-4 rounded-[120px] bg-[#F9AD66]/30 dark:bg-[#F9AD66]/20 text-[#532F0E] dark:text-[#FBF1E8] text-[12px] sm:text-[13px] font-bold cursor-pointer hover:bg-[#F9AD66]/50 active:scale-95 transition-all inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Icon name="sun" size={14} />
+                      <span className="truncate">Briefing</span>
+                    </button>
+                  </div>
+                </div>
               </section>
 
               {/* FEFO Anti-Waste Alert Strip */}
@@ -761,7 +767,7 @@ export default function App({ account = null }) {
                   <section key={cat.id} className="flex flex-col">
                     <div className="flex items-baseline justify-between gap-4 mb-1.5">
                       <div>
-                        <h2 className="font-display text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
+                        <h2 className="font-display text-[28px] sm:text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
                           {cat.title}
                         </h2>
                         <p className="text-[14px] text-[#532F0E]/65 dark:text-[#F2DEC9]/65 mt-0.5">
@@ -772,7 +778,7 @@ export default function App({ account = null }) {
                         {cat.items.length} items
                       </span>
                     </div>
-                    <div className="no-scrollbar flex items-center gap-[32px] overflow-x-auto pb-2 -mr-6 sm:-mr-10 pr-6 sm:pr-10">
+                    <div className="no-scrollbar flex items-center gap-4 sm:gap-[32px] overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:-mr-6 sm:pr-6 md:-mr-10 md:pr-10 snap-x snap-mandatory">
                       {cat.items.map((item) => (
                         <StockCard
                           key={item.id}
@@ -811,7 +817,7 @@ export default function App({ account = null }) {
             <section className="flex flex-col gap-6">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
+                  <h2 className="font-display text-[28px] sm:text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
                     Requests
                   </h2>
                   <p className="text-[15px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1">
@@ -872,7 +878,7 @@ export default function App({ account = null }) {
                     return (
                     <div
                       key={req.id}
-                      className="rounded-[24px] bg-white dark:bg-[#201813] px-6 py-5 flex flex-wrap items-center justify-between gap-4 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated"
+                      className="rounded-[22px] sm:rounded-[24px] bg-white dark:bg-[#201813] px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 border border-[#EFE6DE] dark:border-[#3A2E26] card-elevated"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -928,8 +934,8 @@ export default function App({ account = null }) {
                           </div>
                         </details>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <div className="flex flex-col items-end gap-1 mr-1">
+                      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
+                        <div className="flex flex-col items-start sm:items-end gap-1 mr-1">
                           <div className="inline-flex items-center gap-1 rounded-[120px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#E5DAD0] dark:border-[#3E3129] p-1">
                             <button
                               type="button"
@@ -1170,7 +1176,7 @@ export default function App({ account = null }) {
             <section className="flex flex-col gap-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
+                  <h2 className="font-display text-[28px] sm:text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
                     Sheets
                   </h2>
                   <p className="text-[15px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1">
@@ -1282,14 +1288,14 @@ export default function App({ account = null }) {
                 );
               })()}
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative flex-1 min-w-[200px] max-w-[320px]">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+                <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
                   <input
                     type="search"
                     value={sheetSearch}
                     onChange={(e) => setSheetSearch(e.target.value)}
                     placeholder="Search item, category, supplier..."
-                    className="w-full h-[40px] pl-9 pr-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[14px] text-[#532F0E] dark:text-[#FBF1E8] focus:outline-none focus:border-[#F96666]"
+                    className="w-full h-[42px] sm:h-[40px] pl-9 pr-4 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[15px] sm:text-[14px] text-[#532F0E] dark:text-[#FBF1E8] focus:outline-none focus:border-[#F96666]"
                   />
                   <svg
                     className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#532F0E]/45 dark:text-[#F2DEC9]/45 pointer-events-none"
@@ -1303,26 +1309,28 @@ export default function App({ account = null }) {
                   </svg>
                 </div>
 
-                {['all', 'critical', 'warning', 'normal'].map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setSheetFilter(f)}
-                    className={`h-[40px] px-3.5 rounded-[120px] text-[13px] font-bold capitalize cursor-pointer transition-colors ${
-                      sheetFilter === f
-                        ? 'bg-[#F96666] text-white'
-                        : 'bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666]'
-                    }`}
-                  >
-                    {f === 'critical' ? 'Low' : f === 'normal' ? 'OK' : f}
-                  </button>
-                ))}
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto max-w-full">
+                  {['all', 'critical', 'warning', 'normal'].map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setSheetFilter(f)}
+                      className={`h-[38px] sm:h-[40px] px-3.5 rounded-[120px] text-[13px] font-bold capitalize cursor-pointer transition-colors shrink-0 active:scale-95 ${
+                        sheetFilter === f
+                          ? 'bg-[#F96666] text-white'
+                          : 'bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[#532F0E]/80 dark:text-[#F2DEC9]/80 hover:border-[#F96666]'
+                      }`}
+                    >
+                      {f === 'critical' ? 'Low' : f === 'normal' ? 'OK' : f}
+                    </button>
+                  ))}
+                </div>
 
                 <select
                   value={sheetSort}
                   onChange={(e) => setSheetSort(e.target.value)}
                   aria-label="Sort sheets"
-                  className="h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] ml-auto"
+                  className="h-[38px] sm:h-[40px] pl-4 pr-10 rounded-[120px] bg-white dark:bg-[#201813] border border-[#E6DCD3] dark:border-[#3A2E26] text-[13px] font-bold text-[#532F0E] dark:text-[#FBF1E8] cursor-pointer focus:outline-none focus:border-[#F96666] w-full sm:w-auto sm:ml-auto"
                 >
                   <option value="default">Sort: Default</option>
                   <option value="name">Sort: Name (A–Z)</option>
@@ -1332,7 +1340,95 @@ export default function App({ account = null }) {
                 </select>
               </div>
 
-              <div className="rounded-[24px] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-x-auto bg-white dark:bg-[#201813] card-elevated">
+              {/* Mobile Interactive Card List */}
+              <div className="md:hidden flex flex-col gap-3">
+                {filteredSheetItems.map((item) => {
+                  const level = getStockLevel(item);
+                  const val = opnameCounts[item.id] ?? item.quantity;
+                  const diff = Math.round((val - item.quantity) * 1000) / 1000;
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        if (!opnameMode) setSelectedItemId(item.id);
+                      }}
+                      className={`rounded-[20px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 card-elevated flex flex-col gap-2.5 ${
+                        !opnameMode ? 'cursor-pointer active:scale-[0.99] transition-transform' : ''
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8] truncate">
+                            {item.name.replace('\n', ' ')}
+                          </p>
+                          <p className="text-[12px] text-[#532F0E]/65 dark:text-[#F2DEC9]/60 truncate">
+                            {item.brand} · {item.category}
+                          </p>
+                        </div>
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                            level === 'critical'
+                              ? 'bg-[#F96666] text-white'
+                              : level === 'warning'
+                              ? 'bg-[#F8C465] text-[#532F0E]'
+                              : 'bg-[#FAF4EE] dark:bg-[#2B211B] text-[#532F0E] dark:text-[#FBF1E8]'
+                          }`}
+                        >
+                          {level === 'critical' ? 'Low' : level === 'warning' ? 'Warning' : 'OK'}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F2EAE2] dark:border-[#2E241E] text-[13px] tabular-nums">
+                        {opnameMode ? (
+                          <div className="flex items-center justify-between gap-2 w-full" onClick={(e) => e.stopPropagation()}>
+                            <div className="inline-flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={opnameCounts[item.id] ?? item.quantity}
+                                onChange={(e) =>
+                                  setOpnameCounts((prev) => ({
+                                    ...prev,
+                                    [item.id]: Math.max(0, Number(e.target.value) || 0),
+                                  }))
+                                }
+                                className="w-[82px] h-[36px] px-2.5 rounded-[10px] bg-[#FAF4EE] dark:bg-[#16110E] border border-[#F9AD66] text-right text-[15px] font-bold tabular-nums focus:outline-none focus:border-[#F96666]"
+                              />
+                              <span className="text-[12px] opacity-70">{item.unit}</span>
+                            </div>
+                            <span
+                              className={`text-[12px] font-bold ${
+                                Math.abs(diff) < 0.0001
+                                  ? 'text-[#1F8A5B] dark:text-emerald-400'
+                                  : diff < 0
+                                  ? 'text-[#F96666]'
+                                  : 'text-[#532F0E] dark:text-[#F9AD66]'
+                              }`}
+                            >
+                              {Math.abs(diff) < 0.0001 ? '0 Sesuai' : `${diff > 0 ? '+' : ''}${diff} ${item.unit}`}
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            <span className="font-extrabold text-[#23150C] dark:text-[#FBF1E8]">
+                              ~{formatQty(item.quantity)} {item.unit}
+                            </span>
+                            <span className="text-[12px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70">
+                              {estimateDaysLeft(item)} · Buffer {item.onlineBuffer ?? 2} {item.unit}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#532F0E]/60 dark:text-[#F2DEC9]/60 truncate">
+                        Supplier: {item.supplier || '—'}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block rounded-[24px] border border-[#EFE6DE] dark:border-[#3A2E26] overflow-x-auto bg-white dark:bg-[#201813] card-elevated">
                 <table className="w-full text-left border-collapse min-w-[760px]">
                   <thead className="bg-[#FAF4EE] dark:bg-[#2A201A] text-[#532F0E] dark:text-[#FBF1E8]">
                     <tr>
@@ -1367,7 +1463,10 @@ export default function App({ account = null }) {
                       return (
                         <tr
                           key={item.id}
-                          className="border-t border-[#F2EAE2] dark:border-[#2E241E] hover:bg-[#FFFAF5] dark:hover:bg-[#261D18] transition-colors"
+                          onClick={() => !opnameMode && setSelectedItemId(item.id)}
+                          className={`border-t border-[#F2EAE2] dark:border-[#2E241E] hover:bg-[#FFFAF5] dark:hover:bg-[#261D18] transition-colors ${
+                            !opnameMode ? 'cursor-pointer' : ''
+                          }`}
                         >
                           <td className="py-3.5 px-5">
                             <p className="text-[15px] font-bold text-[#23150C] dark:text-[#FBF1E8]">
@@ -1668,7 +1767,7 @@ export default function App({ account = null }) {
         />
 
         {toast && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-[120px] bg-[#532F0E] dark:bg-[#F9AD66] text-white dark:text-[#120D0A] text-[14px] font-bold shadow-lg z-50">
+          <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-[120px] bg-[#532F0E] dark:bg-[#F9AD66] text-white dark:text-[#120D0A] text-[13px] sm:text-[14px] font-bold shadow-lg z-50 max-w-[calc(100vw-2rem)] text-center">
             {toast}
           </div>
         )}

@@ -108,7 +108,7 @@ export default function InsightsPage({
   return (
     <section className="flex flex-col gap-6 w-full">
       <div>
-        <h2 className="font-display text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
+        <h2 className="font-display text-[28px] sm:text-[36px] font-bold leading-tight text-[#23150C] dark:text-[#FBF1E8]">
           Insights &amp; Simulator
         </h2>
         <p className="text-[15px] text-[#532F0E]/70 dark:text-[#F2DEC9]/70 mt-1">
@@ -117,13 +117,13 @@ export default function InsightsPage({
       </div>
 
       {/* SECTION A: What-If Rush Simulator */}
-      <div className="rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-6 card-elevated flex flex-col gap-5">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 sm:p-6 card-elevated flex flex-col gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F96666]">
               What-If Demand Simulator
             </p>
-            <h3 className="text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
+            <h3 className="text-[20px] sm:text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
               Simulasi Weekend Rush &amp; Payday
             </h3>
           </div>
@@ -199,7 +199,7 @@ export default function InsightsPage({
               onClick={() =>
                 onDraftRushPo?.(rushAnalysis.atRiskItems.map((r) => r.item))
               }
-              className="rounded-[18px] bg-[#F96666] hover:bg-[#f05252] text-white p-3.5 text-left cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+              className={`${isOwner ? 'col-span-2 sm:col-span-1' : ''} rounded-[18px] bg-[#F96666] hover:bg-[#f05252] active:scale-[0.98] text-white p-3.5 text-left cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-all`}
             >
               <p className="text-[10px] uppercase tracking-wider font-bold text-white/80">
                 1-Click Action
@@ -255,12 +255,12 @@ export default function InsightsPage({
       </div>
 
       {/* SECTION B: Composite Supplier Leaderboard */}
-      <div className="rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-6 card-elevated flex flex-col gap-4">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 sm:p-6 card-elevated flex flex-col gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F96666]">
             Composite Supplier Scoring
           </p>
-          <h3 className="text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
+          <h3 className="text-[20px] sm:text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
             Leaderboard Supplier (30% Harga · 30% Reliabilitas · 20% Lead Time · 20% MOQ/FEFO)
           </h3>
         </div>
@@ -310,12 +310,12 @@ export default function InsightsPage({
       </div>
 
       {/* SECTION C: Menu Profitability & Inventory Valuation (Owner only) */}
-      <div className="rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-6 card-elevated flex flex-col gap-4">
+      <div className="rounded-[24px] sm:rounded-[28px] bg-white dark:bg-[#201813] border border-[#EFE6DE] dark:border-[#3A2E26] p-4 sm:p-6 card-elevated flex flex-col gap-4">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#F96666]">
             Valuation &amp; Profitability Matrix
           </p>
-          <h3 className="text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
+          <h3 className="text-[20px] sm:text-[24px] font-bold text-[#23150C] dark:text-[#FBF1E8] mt-0.5">
             Valuasi Stok &amp; Margin Menu
           </h3>
         </div>
